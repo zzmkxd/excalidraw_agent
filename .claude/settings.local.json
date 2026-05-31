@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "Bash(E:/Learn_zone/Environment/myenv/Scripts/python.exe *)",
+      "Bash(git ls-remote *)",
+      "Bash(git clone *)",
+      "Bash(gh repo *)",
+      "Read(//e/Learn_zone//**)",
+      "Read(//c/Users/Ourten//**)",
+      "Bash(cp \"/c/Users/Ourten/Downloads/mcp_excalidraw-main.zip\" \"E:/Learn_zone/Code_zone/learn_git/\")",
+      "Bash(unzip -o mcp_excalidraw-main.zip -d mcp_excalidraw)",
+      "Bash(cp \"/c/Users/Ourten/Downloads/next-ai-draw-io-main.zip\" \"E:/Learn_zone/Code_zone/learn_git/\")",
+      "Bash(cp \"/c/Users/Ourten/Downloads/tldraw-main.zip\" \"E:/Learn_zone/Code_zone/learn_git/\")",
+      "Bash(unzip -o next-ai-draw-io-main.zip -d next-ai-draw-io)",
+      "Bash(unzip -o tldraw-main.zip -d tldraw)",
+      "Bash(mv axton-obsidian-visual-skills *)",
+      "Bash(mv next-ai-draw-io *)",
+      "Bash(mv obsidian-excalidraw-plugin *)",
+      "Bash(mv open-canvas *)",
+      "Bash(mv tldraw *)",
+      "Bash(mv mcp_excalidraw vendors/)",
+      "Bash(rm -rf vendors/mcp_excalidraw)",
+      "Bash(cp -r mcp_excalidraw vendors/mcp_excalidraw)",
+      "Bash(rm -rf mcp_excalidraw)",
+      "Bash(rm -f mcp_excalidraw-main.zip next-ai-draw-io-main.zip tldraw-main.zip)",
+      "Bash(unzip -o mcp_excalidraw-main.zip -d vendors/)",
+      "Bash(cp \"/c/Users/Ourten/Downloads/mcp_excalidraw-main.zip\" .)"
+    ]
+  }
+}
