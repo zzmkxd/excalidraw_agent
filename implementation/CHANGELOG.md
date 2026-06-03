@@ -13,7 +13,7 @@
 |------|---------|------|
 | **L1** 单文件 | 一步改坏了一个文件 | `git checkout -- <file>` |
 | **L2** 阶段 | 连锁改动致多文件受损 | `git stash` → `git reset --hard <phase_start_commit>` |
-| **L3** 完全重置 | 架构性错误 | `rm -rf <workdir>` → `unzip mcp_excalidraw-main.zip` |
+| **L3** 完全重置 | 架构性错误 | `cd vendors/mcp_excalidraw && git reset --hard origin/main && git clean -fd` |
 
 ## 日志格式模板
 

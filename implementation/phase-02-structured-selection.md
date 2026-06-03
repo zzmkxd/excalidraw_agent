@@ -81,8 +81,8 @@ const handleExcalidrawChange = (elements: ExcalidrawElement[], appState: AppStat
     const selectedElement = elements.find(e => e.id === selectedIds[0])
     if (selectedElement) {
       const enriched = enrichSelection(selectedElement, elements)
-      // 通过 WS 发给 Server
-      ws.send(JSON.stringify({ type: 'element_selected', element: enriched }))
+      // 通过 WS 发给 Server（使用 App.tsx 中已有的 websocketRef）
+      websocketRef.current?.send(JSON.stringify({ type: 'element_selected', elements: enriched }))
     }
   }
 }
@@ -109,7 +109,7 @@ function checkTextOverflow(element: ExcalidrawElement): { overflow: boolean; ren
   if (!element.text) return { overflow: false, renderedWidth: 0 }
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')!
-  ctx.font = `${element.fontSize || 16}px Virgil`  // Excalidraw 手写字体
+  ctx.font = `${element.fontSize || 16}px Virgil`  // 默认字体；Excalidraw 的 fontFamily 是数字编码（1=Virgil, 2=Helvetica, 3=Cascadia, 4=Assistant），实施时需做数字→字体名映射
   const renderedWidth = ctx.measureText(element.text).width
   const containerWidth = (element.width || 0) - 20  // 减去 padding
   return { overflow: renderedWidth > containerWidth, renderedWidth }
@@ -238,7 +238,7 @@ function findNearby(target: ExcalidrawElement, all: ExcalidrawElement[], radius:
 **回退策略**：
 - **L1 单步**：`git checkout -- src/index.ts src/types.ts src/server.ts`
 - **L2 阶段**：回到 Phase 1 完成后的 commit
-- **L3 完全重置**：删除工作目录，重新解压 `mcp_excalidraw-main.zip`
+- **L3 完全重置**：`cd vendors/mcp_excalidraw && git reset --hard origin/main && git clean -fd`
 
 ## 2.6 验证标准
 

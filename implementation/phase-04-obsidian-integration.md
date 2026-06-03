@@ -222,7 +222,7 @@ ${compressed}
 
 ### 4.4.4 实现路径安全校验
 
-- **操作**：复用 `src/index.ts` 已有的 `sanitizeFilePath` 函数（第 39-49 行），限制文件读写范围：
+- **操作**：复用 `src/index.ts` 已有的 `sanitizeFilePath` 函数（搜索 `function sanitizeFilePath` 定位，Phase 1 后约在第 54-64 行），限制文件读写范围：
 
 ```typescript
 // 已有函数（14行代码，直接复用）

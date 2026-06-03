@@ -6,7 +6,7 @@
 
 - 克隆并跑通 mcp_excalidraw 原始版本
 - 将 MCP Server（`index.ts`，stdio）和 Canvas Server（`server.ts`，Express+WS）合并为**单一 Node.js 进程**
-- 原 MCP Server 通过 HTTP 调用 Canvas Server 的 4 个写操作链路（create/update/delete/batch_create）改为**进程内函数调用**
+- 原 MCP Server 通过 HTTP 调用 Canvas Server 的 5 个操作链路（create/update/delete/batch_create/get）改为**进程内函数调用**
 - 保留 REST 端点给 helper 脚本使用（`export/import/clear`），主链路不经过 HTTP
 - WebSocket 广播保留（`clients.forEach` 在无客户端时零开销），提供实时画布预览
 - 验证：`batch_create_elements` → `get_element` → `update_element` → `describe_scene` → `get_canvas_screenshot` 全链路正常
@@ -20,8 +20,8 @@
 **外部仓库**：
 - 工作目录：`E:\Learn_zone\Code_zone\learn_git\vendors\mcp_excalidraw\`（从 zip 解压）
 
-**可复用源码参照**：
-- `src/index.ts` 第 71-138 行 — `syncToCanvas()` 函数，HTTP POST/PUT/DELETE 到 Express
+**可复用源码参照**（行号为修改前原始版本，实施后因代码提取会有偏移）：
+- `src/index.ts` 第 71-138 行 — `syncToCanvas()` 函数，HTTP POST/PUT/DELETE 到 Express（已删除）
 - `src/index.ts` 第 877-1450 行 — MCP 工具 switch-case 处理逻辑
 - `src/server.ts` 第 81-112 行 — WebSocket `connection` 事件（使用第 60 行定义的 `broadcast()` 函数）
 - `src/server.ts` 第 249-689 行 — REST API 路由（创建/更新/删除/批处理/搜索/获取）
@@ -80,16 +80,18 @@
 
 ### 1.4.3 将写操作改为进程内直接调用
 
-- **依赖链实测**（合并前验证）：
+- **依赖链实测**（合并后验证）：
   ```
-  types.ts (纯数据，零依赖) ← 导出 elements(L286) / files(L298) / snapshots(L289)
-     ↑              ↑
-     │              │
-  server.ts     index.ts
-  (import from   (import from
-   types.ts)      types.ts)
+  types.ts (纯数据，零依赖) ← 导出 elements / files / snapshots
+     ↑              ↑              ↑
+     │              │              │
+  arrow-utils.ts  server.ts    index.ts
+  (import from     (import from   (import from types.ts,
+   types.ts)       types.ts +     server.ts,
+                   arrow-utils)   arrow-utils.ts)
   ```
-  `index.ts` 和 `server.ts` 各自只 import from `types.ts`，互不 import。**零循环依赖**。
+  合并前：`index.ts` 和 `server.ts` 各自只 import from `types.ts`，互不 import，**零循环依赖**。
+  合并后：`index.ts` 新增 `import app, { clients, broadcast } from './server.js'`。server.ts 不 import index.ts，仍无循环。`arrow-utils.ts` 只依赖 `types.ts`，是最内层模块。
 
 - **合并的真实障碍**：`resolveArrowBindings` 在 `server.ts` 第 571 行定义，但 `server.ts` 只 `export default app`，没有 export 这个函数。
 
@@ -205,7 +207,7 @@ function getElementLocal(id: string): ServerElement | null {
 **回退策略**：
 - **L1 单步**：`git checkout -- src/index.ts` 恢复单文件
 - **L2 阶段**：`git reset --hard <Phase 1 开始前的 commit>`
-- **L3 完全重置**：`rm -rf <workdir>` → 从 `mcp_excalidraw-main.zip` 重新解压
+- **L3 完全重置**：`cd vendors/mcp_excalidraw && git reset --hard origin/main && git clean -fd`
 
 ## 1.6 验证标准
 

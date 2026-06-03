@@ -33,7 +33,7 @@ Phase 1: 基础连通验证           ← 基石：改造 mcp_excalidraw，合�
 |-------|------|------|--------|-------------|
 | 1 | [phase-01-connectivity.md](phase-01-connectivity.md) | 合并双进程，验证 CRUD | 5 | 0（重构） |
 | 2 | [phase-02-structured-selection.md](phase-02-structured-selection.md) | 点击元素 → 结构化数据回传 | 7 | `get_selection`, `get_element_context` |
-| 3 | [phase-03-closed-loop-editing.md](phase-03-closed-loop-editing.md) | 修改 → 质检 → 修复闭环 | 6 | `check_quality`（可选） |
+| 3 | [phase-03-closed-loop-editing.md](phase-03-closed-loop-editing.md) | 修改 → 质检 → 修复闭环 | 6 | 0（质检逻辑在 SKILL.md 中，v1.5 可能抽成 `check_quality` 工具） |
 | 4 | [phase-04-obsidian-integration.md](phase-04-obsidian-integration.md) | .excalidraw ←→ .excalidraw.md | 6 | `export_to_obsidian`, `import_from_obsidian` |
 
 ## 研究文档参照
@@ -69,7 +69,7 @@ Phase 1: 基础连通验证           ← 基石：改造 mcp_excalidraw，合�
 
 | Phase | 步骤 | 复杂度 | 预计改动文件 |
 |-------|------|--------|------------|
-| 1 | 5 | ⭐⭐ 中等 | `index.ts`, `server.ts`, `types.ts` |
+| 1 | 5 | ⭐⭐ 中等 | `arrow-utils.ts`（新）, `index.ts`, `server.ts` |
 | 2 | 7 | ⭐⭐⭐ 较高 | 前端 `App.tsx` + `index.ts` + 类型文件 |
 | 3 | 6 | ⭐⭐⭐ 较高 | `index.ts` + Skill 文件 + 质检逻辑 |
 | 4 | 6 | ⭐⭐ 中等 | 格式转换脚本 + EA 脚本 + MCP 工具 |

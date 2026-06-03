@@ -25,7 +25,7 @@
 | tldraw | `templates/agent/client/actions/UpdateActionUtil.ts` | 全部 | sanitize → apply 二阶段：先验证 ID 和数值合法性，再应用修改 |
 | tldraw | `templates/agent/client/AgentHelpers.ts` | 全部 | ensureShapeIdExists / roundShape / offset 变换 |
 | next-ai-draw-io | `contexts/diagram-context.tsx` | 48-50, 90-98 | `diagramHistory` 结构：`{svg, xml}[]`，20 条循环缓冲区 |
-| Open Canvas | LangGraph Agent 图 | — | 7 节点路由决策表概念：generateArtifact / updateArtifact / rewriteArtifact |
+| Open Canvas | LangGraph Agent 图 | — | 6 级优先级路由 + LLM 动态回落：generateArtifact / updateArtifact / rewriteArtifact 等 |
 
 **研究文档**：
 - [`../04-visual-edit-products.md`](../notes/excalidraw-ai-plan/04-visual-edit-products.md) 第 9.6 节"行业共识：两个关键设计原则"
@@ -50,7 +50,7 @@
     └── 不通过 → 重试（≤3 次）→ 仍不通过 → 报告用户
 ```
 
-**路由决策表**（借鉴 Open Canvas 的 7 节点路由）：
+**路由决策表**（借鉴 Open Canvas 的 6 级优先级路由 + LLM 动态回落）：
 
 | 质检结果 | 路由 | 动作 |
 |---------|------|------|
