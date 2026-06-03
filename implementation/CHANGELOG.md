@@ -108,6 +108,24 @@
 
 --- Phase 1 完成 ---
 
+## Phase 1 报错与解决记录
+
+| # | 报错 | 阶段 | 根因 | 解决方案 |
+|---|------|------|------|---------|
+| 1 | `npm ci` ECONNRESET | 1.1 | 默认 npm registry 被 GFW 阻断 | `npm ci --registry=https://registry.npmmirror.com` |
+| 2 | `TS2352: boolean → ApiResponse` | 1.3 | `deleteElementLocal` 返回 `boolean`，旧代码期望 `ApiResponse` | 修改 delete_element handler 的返回值校验逻辑 |
+| 3 | `ERR_INVALID_URL_SCHEME: file` | 1.3 | `server.ts` auto-start guard 中 `fileURLToPath(process.argv[1])` — argv[1] 是普通路径非 file:// URL | 改用 `path.resolve(argv[1])` 与 `fileURLToPath(import.meta.url)` 比较 |
+| 4 | `EADDRINUSE :3000` | 1.3/1.5 | 前次测试进程未清理，端口残留 | `netstat -ano \| grep :3000` 找到 PID → `taskkill //F //PID <n>` |
+| 5 | 编辑 CHANGELOG 时 Unicode 匹配失败 | 1.5 | Edit 工具对含中文破折号（—）和反引号的字符串匹配不稳定 | 用更短、不含特殊 Unicode 的 old_string 重试 |
+
+### 与原始计划的偏差
+
+| 计划项 | 原方案 | 实际执行 | 原因 |
+|--------|--------|---------|------|
+| WS 降级为按需 | 移除 broadcast，仅在截图/导出时同步 | 保留 broadcast，无客户端时自动跳过（零开销） | `clients.forEach` 空集本就不执行，不必额外降级 |
+| HTTP 中间层 | 完全去掉 | 核心 CRUD 去掉，浏览器依赖工具（screenshot/mermaid/viewport）保留 HTTP | 这些工具需要浏览器交互，保留 HTTP 更安全 |
+| 合并方式 | 从头构建 Express+WS 到 index.ts | 导入 server.ts 的 Express app，复用已有 REST 端点 | 更小的改动量，向后兼容性好 |
+
 **Phase 1 改动的文件汇总**：
 | 文件 | 改动类型 | 说明 |
 |------|---------|------|
