@@ -191,6 +191,60 @@
 ✅ 结构化数据完整：textOverflow=True, nearby: 2 elements
 ✅ `get_selection` MCP 工具可正常读取选中数据
 
+### Phase 2 关键设计教训
+
+1. **WS 双向通信的架构陷阱**：合并双进程后，`index.ts` 创建了自己的 wss 实例（绑定到 `httpServer.listen(3000)`），而 `server.ts` 的 wss 绑定到自己的 `server` 对象（从未 listen）。两个 wss 实例完全独立。给 `server.ts` 的 wss 加 `ws.on('message')` 是无效的——那个 wss 永远不会收到任何连接。
+
+2. **ES Module 只读绑定**：`export let x` 被 import 后，在 import 方不能 `x = newVal`。共享可变状态必须用对象包装（`export const state = { x }`），通过 `.x = newVal` 变异属性。
+
+3. **审计前置的价值**：Phase 1 审计提前发现 `onSelectionChange` 不存在，Phase 2 实施时直接走正确路径（onChange + useRef diff），避免了"先写错再改"的返工。Phase 2 实施过程中唯一的编译错误（`WebSocket.RawData`）是类型系统的正常提醒，30 秒修复。
+
+### Phase 2 实施统计
+
+| 指标 | 数值 |
+|------|------|
+| 改动文件 | 4 个（types.ts, server.ts, App.tsx, index.ts） |
+| 新增代码 | +362 行（含修复） |
+| 编译错误 | 1 个（TS2702 WebSocket.RawData） |
+| 运行时 bug | 2 个（wss 实例错误、ES module 只读） |
+| 新增 MCP 工具 | 2 个（get_selection, get_element_context） |
+| WS 测试 | ✅ 通过（selection_ack 往返） |
+
+--- Phase 2 完成 ---
+
+## Phase 3 推进规划
+
+### 与前两个 Phase 的差异
+
+Phase 1-2 以代码为主（合并进程、新增工具、前端监听）。Phase 3 以 **SKILL.md 文案** 为主——教 Claude 如何执行修改→质检→修复闭环。
+
+### 实施步骤
+
+| 步骤 | 类型 | 内容 | 文件 | 工作量 |
+|------|------|------|------|--------|
+| 3.1 | 代码 | `update_element` handler 增强 sanitize（坐标取整、负值裁剪） | `src/index.ts` | ~20 行 |
+| 3.2 | SKILL.md | 修改工作流编写：`get_selection` → 分析 4 项质检 → `update_element` → 截图验证 | `skills/` 目录 | 主体工作量 |
+| 3.3 | SKILL.md | Quality Checklist 4 项规则详细描述 | 同上 | 同上 |
+| 3.4 | SKILL.md | 三重试 + 降级策略 | 同上 | ~10 行说明 |
+| 3.5 | SKILL.md | 快照安全网（snapshot/restore） | 同上 | ~10 行说明 |
+| 3.6 | 验证 | 创建带问题的测试图 → Claude 检测 → 修复 → 确认 | 手动 | — |
+
+### 依赖与前置条件
+
+```
+Phase 3 启动条件：
+✅ Phase 2 代码完成 + WS 往返验证通过
+⏳ 真实浏览器中点击元素 → get_selection 返回正确数据（待用户确认）
+   ↑
+   如果前端选中监听有问题，先修再进 Phase 3
+```
+
+### Phase 3 不做什么
+
+- 不新增 MCP 工具（质检逻辑在 Skill 文本中，v1.5 考虑抽成 `check_quality`）
+- 不引入 LangGraph 状态机（v1 用 Skill 文本指导，Claude 自主判断）
+- 不引入程序级重试计数器（Claude 自主判断何时降级）
+
 ## [2026-06-03] 文档审计：交叉验证 plan vs alternatives vs 实际代码
 
 ### 审计发现 32 项不一致，已修复 14 项高危/中危
