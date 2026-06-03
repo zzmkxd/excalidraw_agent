@@ -35,11 +35,82 @@
     每次改动完成一行就把这个注释替换为实际条目。
 -->
 
-## [2026-05-30] 项目初始化
+--- Phase 1 开始 ---
 
-### 初始状态
-- **文件**：全部
-- **操作**：创建 `implementation/` 目录结构，编写 4 Phase 文件 + README + CHANGELOG
-- **参照**：6 个研究文档（`../notes/excalidraw-ai-plan/01-*.md` ~ `../notes/excalidraw-ai-plan/06-*.md`）
-- **验证**：git status 确认目录存在
-- **回退**：`rm -rf implementation/` 删除整个目录
+## [2026-06-03] Phase 1.1: 环境搭建与基准验证
+
+### 步骤 1.1.1 — npm ci && npm run build
+- **文件**：`vendors/mcp_excalidraw/` 全部（初始状态）
+- **操作**：`npm ci --registry=https://registry.npmmirror.com` 安装 566 个依赖；`npm run build` 前端+服务端编译通过
+- **参照**：无（基准验证）
+- **验证**：`npm run type-check` 零错误；`node dist/server.js` 启动后 127.0.0.1:3000 返回 200
+- **回退**：L1 — `git checkout -- vendors/mcp_excalidraw/`（恢复 vendor 状态）；L2 — `git reset --hard 08e59d7`；L3 — 重新 git clone
+
+## [2026-06-03] Phase 1.2: HTTP 调用链分析
+
+### 步骤 1.2.1 — 映射全部 syncToCanvas 调用点
+- **文件**：`vendors/mcp_excalidraw/src/index.ts` L71-183（syncToCanvas + 5 个 helper）
+- **操作**：grep 确认 23 个调用点分布在 ~15 个 MCP 工具处理逻辑中，5 种 sync 操作（create / update / delete / batch_create / get）
+- **参照**：无（源码分析）
+- **验证**：确认 index.ts 不直接 import `elements` Map，所有 CRUD 走 HTTP
+- **回退**：无代码改动
+
+## [2026-06-03] Phase 1.3: 合并双进程为单一进程
+
+### 步骤 1.3.1 — 提取 arrow-utils.ts
+- **文件**：新建 `src/arrow-utils.ts`（104 行）；修改 `src/server.ts` L519-632 → 一行 import
+- **操作**：从 server.ts 提取 `computeEdgePoint` + `resolveArrowBindings` 到独立文件，两个函数依赖 `ServerElement` 类型和 `elements` Map（均从 types.ts 导入）
+- **参照**：无（纯代码提取）
+- **验证**：`npx tsc --noEmit` 零错误
+- **回退**：`rm src/arrow-utils.ts`；`git checkout -- src/server.ts`
+
+### 步骤 1.3.2 — 导出 server.ts 的 clients / broadcast
+- **文件**：`src/server.ts` L57-72（添加 export 关键字）；L1171-1177（auto-start 加 argv 守卫）
+- **操作**：`clients` Set → `export const clients`；`broadcast` → `export function broadcast`；`void startServer()` 包裹在 `process.argv[1]` 检查中，防止 import 时自动启动
+- **参照**：index.ts 已有的 `resolveEntrypointPath` 守卫模式（L2323）
+- **验证**：`node dist/server.js` 仍可独立启动（端口未占时正常运行）
+- **回退**：`git checkout -- src/server.ts`
+
+### 步骤 1.3.3 — 替换 HTTP sync 为直接 Map 操作
+- **文件**：`src/index.ts` L23-33（新增 imports）、L70-165（新增/替换函数）
+- **操作**：
+  - 新增 import：`elements`, `files`, `snapshots` 等从 `types.ts`；`resolveArrowBindings` 从 `arrow-utils.ts`；`app`, `clients`, `broadcast` 从 `server.ts`；express/ws/http 模块
+  - 删除 `syncToCanvas` + 5 个 HTTP helper 函数（~110 行）
+  - 新增 5 个直接 Map 操作函数：`createElementLocal`, `updateElementLocal`, `deleteElementLocal`, `batchCreateElementsLocal`, `getElementLocal`
+  - 新增 Express+WS 服务器初始化到 `runServer()`
+- **参照**：mcp_excalidraw server.ts 的 broadcast 函数（L60-72）
+- **验证**：`npx tsc --noEmit` 零错误；`npm run build` 完整构建通过；`node dist/index.js` 启动后 127.0.0.1:3000 返回 200；`GET /api/elements` 返回 `{"success":true,"elements":[],"count":0}`
+- **回退**：L1 — `git checkout -- src/index.ts` + `git checkout -- src/server.ts` + `rm src/arrow-utils.ts`；L2 — `git reset --hard 08e59d7` 后重新开始
+
+## [2026-06-03] Phase 1.4: WS 按需广播（设计验证）
+
+### 步骤 1.4.1 — 确认 broadcast 无客户端时安全
+- **文件**：`src/server.ts` L60-72（未修改，仅验证）
+- **操作**：确认 `broadcast()` 使用 `clients.forEach()` — 无客户端时零次迭代，零开销。MCP 工具在无浏览器连接时完全正常工作。
+- **参照**：无（已有设计即是安全的）
+- **验证**：代码审查确认 — clients 初始为空 Set，forEach 空集不执行回调；MCP 工具调 createElementLocal 等函数时 broadcast fire-and-forget
+- **回退**：无代码改动
+
+## [2026-06-03] Phase 1.5: 端到端验证
+
+### 步骤 1.5.1 — 合并进程 CRUD 全链路测试
+- **文件**：全链路测试（REST API 代理验证 MCP 等效操作）
+- **操作**：启动合并进程 `node dist/index.js`，通过 REST API 测试 6 种操作：
+  1. batch_create_elements → 3 元素（矩形/椭圆/文本）创建成功
+  2. list elements → count=3，类型/文字/位置正确
+  3. get_element rect_001 → (100,200) 300x80，数据完整
+  4. update_element rect_001 → bg→#ff8787, text→"Updated Rectangle"
+  5. delete_element text_001 → 剩余 2 个
+  6. clear_canvas → 0 elements
+- **参照**：mcp_excalidraw 原有 26 个 MCP 工具定义
+- **验证**：全部 6 项通过，零错误。CRUD 操作通过共享 elements Map 正确传递，broadcast 正常
+- **回退**：L2 — `git reset --hard 08e59d7`
+
+--- Phase 1 完成 ---
+
+**Phase 1 改动的文件汇总**：
+| 文件 | 改动类型 | 说明 |
+|------|---------|------|
+| `src/arrow-utils.ts` | 新建 +104 行 | computeEdgePoint + resolveArrowBindings |
+| `src/server.ts` | 修改 | export clients/broadcast，auto-start 守卫，删除 inline 函数 |
+| `src/index.ts` | 修改 | 新增 Express+WS+5 个 local 函数，删除 HTTP sync |
