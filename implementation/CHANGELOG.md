@@ -106,6 +106,17 @@
 - **验证**：全部 6 项通过，零错误。CRUD 操作通过共享 elements Map 正确传递，broadcast 正常
 - **回退**：L2 — `git reset --hard 08e59d7`
 
+## [2026-06-03] 文档审计：交叉验证 plan vs alternatives vs 实际代码
+
+### 审计发现 32 项不一致，已修复 14 项高危/中危
+- **文件**：`phase-01-connectivity.md`、`phase-02-structured-selection.md`、`phase-03-closed-loop-editing.md`、`alternatives.md`
+- **操作**：
+  - Phase 1：修正标题（去除"WS 降级"）、1.1 目标、HTTP 调用链表格（getElementFromCanvas 实际已替换）、1.4.3 代码示例（syncToCanvas → 5 个 local 函数）、1.4.4 整节（WS 降级未实施 → 改为说明放弃原因）、错误表（去除 syncToBrowser 引用）
+  - Phase 2：2.4.1 主要方案（onSelectionChange → onChange + useRef diff）、去除 300ms debounce 声明、2.4.2 路径修正、2.4.4 标注 WS message 监听需要新增（当前不存在）
+  - Phase 3：3.4.3 syncToBrowser() → broadcast()
+- **验证**：`git diff --stat` 确认所有改动在 plan 文件内
+- **回退**：`git reset --hard 49f4873`
+
 --- Phase 1 完成 ---
 
 ## Phase 1 报错与解决记录

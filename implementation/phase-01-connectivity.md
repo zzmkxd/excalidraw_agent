@@ -1,6 +1,6 @@
 # Phase 1: 基础连通验证
 
-> 合并 mcp_excalidraw 双进程为单一进程，去掉 HTTP 中间层，WS 降级为按需同步。
+> 合并 mcp_excalidraw 双进程为单一进程，去掉 HTTP 中间层（核心 CRUD），保留 WebSocket 实时广播。
 
 ## 1.1 目标
 
@@ -8,7 +8,7 @@
 - 将 MCP Server（`index.ts`，stdio）和 Canvas Server（`server.ts`，Express+WS）合并为**单一 Node.js 进程**
 - 原 MCP Server 通过 HTTP 调用 Canvas Server 的 4 个写操作链路（create/update/delete/batch_create）改为**进程内函数调用**
 - 保留 REST 端点给 helper 脚本使用（`export/import/clear`），主链路不经过 HTTP
-- WebSocket 广播从"每次变更都推送"降级为"仅在截图和导出请求时触发同步"
+- WebSocket 广播保留（`clients.forEach` 在无客户端时零开销），提供实时画布预览
 - 验证：`batch_create_elements` → `get_element` → `update_element` → `describe_scene` → `get_canvas_screenshot` 全链路正常
 
 **产出物**：一个运行在本地端口 3000 的单一 Node 进程，同时通过 stdio 暴露 MCP 工具协议。
@@ -42,7 +42,7 @@
 - 不砍掉 REST 端点（helper 脚本依赖 `/api/elements` 做 export/import）
 - 不砍掉 WebSocket（截图和导出仍需要浏览器参与）
 
-**改动范围**：约 50 行增删，集中在 `src/index.ts`。
+**改动范围**：3 个文件（新建 `src/arrow-utils.ts` +104 行，修改 `src/index.ts` +234/-252 行，修改 `src/server.ts` export 2 项 + 删除 ~113 行 inline 函数）。
 
 ## 1.4 实现步骤
 
@@ -71,7 +71,7 @@
 | `syncToCanvas('update', ...)` | 90-97 | HTTP PUT | ✅ 改为直接 `elements.set()` |
 | `syncToCanvas('delete', ...)` | 99-103 | HTTP DELETE | ✅ 改为直接 `elements.delete()` |
 | `syncToCanvas('batch_create', ...)` | 105-112 | HTTP POST batch | ✅ 改为循环 `elements.set()` |
-| `getElementFromCanvas(id)` | 165-183 | HTTP GET | ❌ 保留 HTTP |
+| `getElementFromCanvas(id)` | 165-183 | HTTP GET | ✅ 改为直接 `elements.get()`（getElementLocal） |
 | `export_scene` 中的 fetch | 1494 | HTTP GET elements | ❌ 保留 HTTP |
 | `get_canvas_screenshot` 中的 fetch | 1880 | HTTP POST export/image | ❌ 保留 HTTP |
 | `describe_scene` 中的 fetch | 1765 | HTTP GET elements | ❌ 保留 HTTP |
@@ -100,43 +100,55 @@
   4. 修改 `syncToCanvas` 函数：对于 create/update/delete/batch_create 的 4 个 case，不再发 HTTP，改为直接操作 `elements` Map
   5. batch_create 路径中调用 `resolveArrowBindings(createdElements)`
 
-- **代码**（最终以 TypeScript 编译通过为准）：
+- **代码**（实际实现与以下结构一致）：
 
 ```typescript
 // src/index.ts 顶部新增
 import { elements } from './types.js'
 import { resolveArrowBindings } from './arrow-utils.js'
+import app, { clients, broadcast } from './server.js'
 
-// syncToCanvas 修改后的逻辑
-async function syncToCanvas(operation: string, data: any): Promise<SyncResponse | null> {
-  switch (operation) {
-    case 'create': {
-      const element = data as ServerElement
-      if (element.type === 'arrow' || element.type === 'line') {
-        resolveArrowBindings([element])
-      }
-      elements.set(element.id, element)
-      return { element }
-    }
-    case 'update': {
-      const existing = elements.get(data.id)
-      if (!existing) return null
-      const updated = { ...existing, ...data, updatedAt: new Date().toISOString() }
-      elements.set(data.id, updated)
-      return { element: updated }
-    }
-    case 'delete': {
-      elements.delete(data.id)
-      return { success: true }
-    }
-    case 'batch_create': {
-      resolveArrowBindings(data)
-      data.forEach((el: ServerElement) => elements.set(el.id, el))
-      return { elements: data }
-    }
-    default:
-      throw new Error(`Unknown operation: ${operation}`)
+// 删除了 syncToCanvas + 5 个 HTTP helper 函数（~110 行）
+// 替换为 5 个直接 Map 操作函数：
+
+function createElementLocal(elementData: ServerElement): ServerElement {
+  const id = elementData.id || generateId();
+  const element: ServerElement = { ...elementData, id };
+  elements.set(id, element);
+  broadcast({ type: 'element_created', element });
+  return element;
+}
+
+function updateElementLocal(elementData: Partial<ServerElement> & { id: string }): ServerElement | null {
+  const { id, ...updates } = elementData;
+  const existing = elements.get(id);
+  if (!existing) return null;
+  const updated: ServerElement = { ...existing, ...updates, id };
+  elements.set(id, updated);
+  broadcast({ type: 'element_updated', element: updated });
+  return updated;
+}
+
+function deleteElementLocal(id: string): boolean {
+  const existed = elements.delete(id);
+  if (existed) broadcast({ type: 'element_deleted', elementId: id });
+  return existed;
+}
+
+function batchCreateElementsLocal(elementsData: ServerElement[]): ServerElement[] {
+  const created: ServerElement[] = [];
+  for (const data of elementsData) {
+    const id = data.id || generateId();
+    const element: ServerElement = { ...data, id };
+    elements.set(id, element);
+    created.push(element);
   }
+  broadcast({ type: 'elements_batch_created', elements: created });
+  return created;
+}
+
+function getElementLocal(id: string): ServerElement | null {
+  return elements.get(id) || null;
 }
 ```
 
@@ -148,33 +160,17 @@ async function syncToCanvas(operation: string, data: any): Promise<SyncResponse 
 - **产出**：`src/arrow-utils.ts`（新文件）+ 修改后的 `src/index.ts` + 修改后的 `src/server.ts`
 - **日志**：记录提取的函数、删除的 HTTP 调用
 
-### 1.4.4 WebSocket 降级：去掉实时广播，改为按需同步
+### 1.4.4 WebSocket 策略：保留广播（零开销 no-op）
 
-- **操作**：
-  1. 在 `src/server.ts` 中，删除 create/update/delete 端点中的 `broadcast()` 调用
-  2. 保留 `export_image_request` 和 `initial_elements` 消息的广播（截图前需要同步）
-  3. 新增一个函数 `syncToBrowser()` 替代原来的 `broadcast()`，只在截图/导出流程中调用：
-
-```typescript
-// 替代 broadcast() 的新函数
-function syncToBrowser(): void {
-  const filesObj: Record<string, ExcalidrawFile> = {}
-  files.forEach((f, id) => { filesObj[id] = f })
-  const message: InitialElementsMessage & { files?: Record<string, ExcalidrawFile> } = {
-    type: 'initial_elements',
-    elements: Array.from(elements.values()),
-    ...(files.size > 0 ? { files: filesObj } : {})
-  }
-  const data = JSON.stringify(message)
-  clients.forEach(client => {
-    if (client.readyState === WebSocket.OPEN) client.send(data)
-  })
-}
-```
-
-- **参照**：tldraw `ScreenshotPartUtil.ts` 的按需截图模式（只在 `getPart` 被调用时才截图）
-- **产出**：修改后的 `src/server.ts`
-- **日志**：记录删除了哪些 `broadcast()` 调用
+- **操作**：原计划在此步骤删除 create/update/delete 端点中的 `broadcast()` 调用并新增 `syncToBrowser()` 函数。**实际未执行**。
+- **放弃原因**：`clients.forEach()` 在无客户端时为零次迭代（零 CPU、零网络开销）。既然无代价，去掉广播反而：
+  1. 失去实时画布预览（浏览器连接时可看到 AI 操作）
+  2. 增加代码复杂度（截图/导出流程需要额外维护 syncToBrowser 逻辑）
+  3. 调试不便（每次改完元素需手动刷新浏览器才能看到效果）
+- **结论**：保留所有 `broadcast()` 调用，不新增 `syncToBrowser()`。
+- **参照**：`src/server.ts` 当前所有端点中 broadcast 均保留（L278/L353/L374/L421/L562/L596 等）
+- **产出**：无代码改动（本步骤跳过）
+- **日志**：无
 
 ### 1.4.5 验证全链路
 
@@ -202,8 +198,8 @@ function syncToBrowser(): void {
 | 1.4.1 | 画布页面白屏 | 浏览器 F12 Console | 检查 `dist/frontend/index.html` 存在，`npm run build` 重新构建 |
 | 1.4.2 | HTTP 调用链分析遗漏 | 后续步骤运行时发现还有 HTTP 调用 | 在 `index.ts` 中全局搜索 `fetch(` 逐行确认 |
 | 1.4.3 | `computeEdgePoint` 提取后编译报错（原文件中的闭包变量引用） | TypeScript 编译报错 | 检查 `computeEdgePoint` 是否引用了 server.ts 中的模块级变量（如 `elements` Map）— 确实引用了，需要将其作为参数传入或直接从 `types.ts` import |
-| 1.4.3 | `elements.set()` 后浏览器不同步 | 浏览器画布看不到新元素 | 不需要实时同步浏览器（Phase 1 假设按需同步），但需确认截图前的 `syncToBrowser()` 把最新状态推给浏览器 |
-| 1.4.4 | 截图时浏览器状态是旧的 | 截图显示空白或旧状态 | 在截图流程中先强制 `syncToBrowser()` 再 `export_image_request` |
+| 1.4.3 | `elements.set()` 后浏览器不同步 | 浏览器画布看不到新元素 | broadcast 实时推送确保浏览器同步；若无浏览器连接则无需同步 |
+| 1.4.4 | 截图时浏览器状态是旧的 | 截图显示空白或旧状态 | broadcast 已实时同步；截图请求时浏览器状态即为最新 |
 | 1.4.5 | `tsc --noEmit` 新增编译错误 | CI 输出 | `git diff` 查看改动，对照 `tsc` 错误逐一修复 |
 
 **回退策略**：

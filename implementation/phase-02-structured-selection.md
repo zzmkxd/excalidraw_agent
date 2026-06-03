@@ -68,8 +68,8 @@ interface SimpleExcalidrawElement {
 
 ### 2.4.1 浏览器端：监听 Excalidraw 选中事件
 
-- **操作**：在浏览器前端中，使用 Excalidraw 原生 `onSelectionChange` 回调（而非通用的 `onChange`），只在选中状态变化时触发处理，避免每次坐标移动/元素变异都产生不必要的计算。（具体文件取决于 mcp_excalidraw 的前端入口——Next.js App Router 结构下通常在 `app/` 目录或 React 组件中挂载 Excalidraw 实例处）
-- **备选方案**：`onChange` 回调 + 手动过滤 `appState.selectedElementIds` 变化（更通用的方案，但开销大，需要 300ms debounce）
+- **主要方案**：`onChange` + `useRef` diff。Excalidraw v0.18.0 **没有 `onSelectionChange` 这个 prop**（实施前假设有，Phase 1 实施后确认不存在）。替代方案：在已有 `onChange` 回调中读取 `appState.selectedElementIds`，用 `useRef` 存上次值做浅比较，只在选中变化时触发后续处理。`selectedElementIds` 是 `{[id: string]: true}`，比对开销 O(选中数)，**不需要 debounce**（单次比对 < 0.1ms）。
+- **具体切入点**：`frontend/src/App.tsx` 第 922 行已有 `<Excalidraw onChange={() => { scheduleAutoSync() }}>`，将 `onChange` 扩展为接收 `(elements, appState)` 参数，在其中调用选中 diff 逻辑
 - **参照**：tldraw `TargetShapeTool.tsx` 第 38-46 行 `onPointerMove`（hover 高亮）+ 第 48-53 行 `onPointerDown`（点击获取 shape）
 - **代码**：
 
@@ -93,7 +93,7 @@ const handleExcalidrawChange = (elements: ExcalidrawElement[], appState: AppStat
 
 ### 2.4.2 设计 `SimpleExcalidrawElement` 类型
 
-- **操作**：新建 `src/types/selection.ts`，定义 TypeScript 接口 `SimpleExcalidrawElement`（如 §2.3 所示）
+- **操作**：新建 `src/selection-types.ts` 或在 `src/types.ts` 中追加，定义 TypeScript 接口 `SimpleExcalidrawElement`（如 §2.3 所示）
 - **参照**：tldraw `FocusedShape.ts` 中 `FocusedGeoShape` 的 Zod schema，剥离思路一致
 - **产出**：类型文件
 - **日志**：记录类型定义
@@ -162,10 +162,10 @@ function findNearby(target: ExcalidrawElement, all: ExcalidrawElement[], radius:
 
 ### 2.4.4 新增 WebSocket 消息类型 `element_selected`
 
-- **操作**：
+- **操作**（当前 WS 仅有 Server→Browser 方向的 `broadcast`，Browser→Server 的消息接收需要新增）：
   1. 在 `src/types.ts` 中新增 `'element_selected'` 到 `WebSocketMessageType` 联合类型
-  2. 在 `src/server.ts` 中新增变量 `let lastSelection: SimpleExcalidrawElement | null = null`
-  3. 在 WS `connection` 事件中新增消息处理：收到 `element_selected` → 更新 `lastSelection`
+  2. 在 `src/server.ts` 中新增变量 `let lastSelection: SimpleExcalidrawElement[] | null = null`
+  3. **新增** WS `message` 事件监听（当前 server.ts 中仅有 `connection`/`close`/`error`，无 `message`）：收到 `element_selected` → 更新 `lastSelection`
 - **参照**：mcp_excalidraw 已有的 WS 消息模式（`ElementCreatedMessage`、`ElementUpdatedMessage` 等）
 - **产出**：Server 端维护的选中状态
 
@@ -228,7 +228,7 @@ function findNearby(target: ExcalidrawElement, all: ExcalidrawElement[], radius:
 
 | 步骤 | 可能失败 | 检测方式 | 补救措施 |
 |------|---------|---------|---------|
-| 2.4.1 | Excalidraw `onChange` 回调在高频选中时过于频繁 | 浏览器 console 大量 WS 消息 | 加 300ms debounce 防抖 |
+| 2.4.1 | `onChange` 回调在高频操作（拖拽）时触发过于频繁 | WS 消息过多 | 使用 `useRef` 存上次 `selectedElementIds`，仅当 ID 集合变化时才发送 WS 消息（无需 debounce，浅比较 O(n) 开销可忽略） |
 | 2.4.3 | `ctx.measureText` 字体不匹配导致宽度不准 | 手动验证：创建已知文字的元素，对比测量值 | 动态获取 Excalidraw 当前使用的 `fontFamily` 值再设置 canvas font |
 | 2.4.3 | 大画布（>100 元素）碰撞检测 O(n²) 卡顿 | 选中元素时页面卡顿 | 使用空间索引（简单网格划分）优化到 O(n*k) |
 | 2.4.4 | WebSocket 连接断开导致选中数据丢失 | Server 端的 `lastSelection` 为 null | 新增 HTTP POST `/api/selection` 端点作为 fallback |

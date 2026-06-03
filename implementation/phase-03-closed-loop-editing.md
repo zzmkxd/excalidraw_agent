@@ -143,8 +143,8 @@ case 'update_element': {
 
   // Apply
   elements.set(id, merged)
-  // WS 通知浏览器（按需）
-  syncToBrowser()
+  // WS 通知浏览器（broadcast 已保留，实时推送）
+  broadcast({ type: 'element_updated', element: merged })
   return { content: [{ type: 'text', text: `Element "${id}" updated: ${JSON.stringify(params)}` }] }
 }
 ```
