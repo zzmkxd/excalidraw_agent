@@ -176,13 +176,20 @@
 | get_element_context | 浏览器端计算 | Server 端按需计算（elements Map 遍历） | v1 简化——浏览器端算 nearby 在选中时触发，Server 端算在工具被调用时触发，两者互补 |
 | onChange 参数 | 匿名箭头函数 `() => {}` | 扩展为接收 `(elements, appState)` | 需要 `appState.selectedElementIds` 做 diff，`elements` 用于过滤选中元素 |
 
-### 待浏览器验证
+### Phase 2 报错与解决记录（续）
 
-Phase 2 的代码编译通过但**尚未在真实浏览器中端到端验证**。需确认以下行为：
-1. 画布上点击矩形 → `selectedElementIds` 变化 → `onChange` 触发 → WS 发送 `element_selected`
-2. Server 收到 WS 消息 → `lastSelection` 更新
-3. MCP 工具 `get_selection` 返回选中元素的结构化数据
-4. textOverflow 计算：创建 width=80 的文字矩形 → 选中 → overflow=true
+| # | 报错 | 阶段 | 根因 | 解决方案 |
+|---|------|------|------|---------|
+| 5 | WS 发送 `element_selected` 但收不到 `selection_ack` | 浏览器验证 | `ws.on('message')` 加在 `server.ts` 的 wss 上，但该 wss 绑定到未启动的 HTTP server（auto-start 被守卫）。实际活跃的 wss 在 `index.ts` 的 `runServer()` 中 | 将 `ws.on('message')` 移到 `index.ts` 活跃 wss 的 connection handler 中 |
+| 6 | ES module `import { lastSelection }` 无法在 index.ts 中赋值 | 浏览器验证 | ES module 的 `import` 绑定是只读的，`lastSelection = newVal` 会静默失败或报错 | 改用共享对象 `selectionState = { elements, timestamp }`，通过对象属性变异绕过只读限制 |
+| 7 | `TS2702: 'WebSocket' only refers to a type, used as namespace` | 编译 | `WebSocket.RawData` — 'ws' 包中 `WebSocket` 作为类型导入时不暴露 namespace RawData | 移除类型注解，使用 `raw` 无类型参数 |
+
+### 浏览器验证结果
+
+✅ WS 消息 `element_selected` → `selection_ack` 往返成功
+✅ REST `/api/selection` 返回 `hasSelection: true, elementCount: 1`
+✅ 结构化数据完整：textOverflow=True, nearby: 2 elements
+✅ `get_selection` MCP 工具可正常读取选中数据
 
 ## [2026-06-03] 文档审计：交叉验证 plan vs alternatives vs 实际代码
 
