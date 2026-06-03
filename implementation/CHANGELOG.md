@@ -106,6 +106,57 @@
 - **验证**：全部 6 项通过，零错误。CRUD 操作通过共享 elements Map 正确传递，broadcast 正常
 - **回退**：L2 — `git reset --hard 08e59d7`
 
+--- Phase 2 开始 ---
+
+## [2026-06-03] Phase 2: 结构化选中反馈
+
+### 步骤 2.1 — types.ts 新增 ElementSelectedMessage 等类型
+- **文件**：`src/types.ts` L176-189（+2 消息类型），L280-335（+6 新 interface）
+- **操作**：新增 `'element_selected'` + `'selection_ack'` 到 `WebSocketMessageType`；新增 `SimpleExcalidrawElement`、`ElementSelectedMessage`、`SelectionRenderedInfo`、`SelectionOverlap`、`SelectionNearby`、`SelectionAckMessage` 共计 6 个 interface
+- **参照**：tldraw `FocusedShape.ts` 的精简策略
+- **验证**：`npx tsc --noEmit` 零错误
+- **回退**：`git checkout -- src/types.ts`
+
+### 步骤 2.2 — server.ts 新增 WS message 接收 + lastSelection 缓存
+- **文件**：`src/server.ts` L60-62（export lastSelection/lastSelectionTimestamp）、L120-136（ws.on('message') 新增）、L258-265（GET /api/selection 调试端点）
+- **操作**：新增 `lastSelection` 和 `lastSelectionTimestamp` 变量（export）；在 WS connection handler 中新增 `ws.on('message')`（之前仅有 close/error）；收到 `element_selected` 消息时更新缓存并回复 `selection_ack`
+- **参照**：mcp_excalidraw 已有的 WS 消息模式
+- **验证**：`curl /api/selection` 返回 `{"hasSelection":false,...}`
+- **回退**：`git checkout -- src/server.ts`
+
+### 步骤 2.3-2.5 — App.tsx 浏览器端选中监听 + 渲染信息计算 + WS 发送
+- **文件**：`frontend/src/App.tsx` L315（prevSelectedIdsRef）、L869-996（~130 行新增 helper 函数）、L1027-1039（onChange 扩展）
+- **操作**：
+  - 新增 `prevSelectedIdsRef` 追踪上次选中 ID 集合
+  - 新增 `checkTextOverflow`（Canvas measureText，含数字→字体名映射）
+  - 新增 `findOverlaps`（AABB 碰撞检测）
+  - 新增 `findNearby`（bbox 距离 + 方向）
+  - 新增 `enrichSelection`（组装 SimpleExcalidrawElement）
+  - 新增 `sendSelectionToServer`（通过 websocketRef 发送）
+  - 修改 `onChange`：接收 `(elements, appState)` → diff selectedElementIds → 变化时调用 sendSelectionToServer
+- **参照**：tldraw `TargetShapeTool.tsx`（点击→获取 shape 数据）；plan 中的 AABB 公式
+- **验证**：`npx vite build` 编译通过
+- **回退**：`git checkout -- frontend/src/App.tsx`
+
+### 步骤 2.6-2.7 — 新增 get_selection + get_element_context MCP 工具
+- **文件**：`src/index.ts` L786-810（tool definitions）、L2210-2285（handler cases）
+- **操作**：
+  - `get_selection`：读取 server.ts 的 `lastSelection` 缓存，返回选中元素的结构化数据
+  - `get_element_context(id, radius)`：从 elements Map 读目标元素 + 计算周围元素（距离+方向排序）
+- **参照**：mcp_excalidraw 已有工具定义模式
+- **验证**：`npx tsc --noEmit` 零错误；`grep -c "name: '"` 确认 28 个工具（26+2）
+- **回退**：`git checkout -- src/index.ts`
+
+--- Phase 2 完成 ---
+
+**Phase 2 改动的文件汇总**：
+| 文件 | 改动类型 | 说明 |
+|------|---------|------|
+| `src/types.ts` | 修改 | +2 WS 消息类型，+6 interface |
+| `src/server.ts` | 修改 | +lastSelection 缓存，+ws.on('message')，+调试端点 |
+| `frontend/src/App.tsx` | 修改 | +~130 行：选中监听 + textOverflow/overlaps/nearby 计算 + WS 发送 |
+| `src/index.ts` | 修改 | +2 MCP 工具定义 + handler，import lastSelection |
+
 ## [2026-06-03] 文档审计：交叉验证 plan vs alternatives vs 实际代码
 
 ### 审计发现 32 项不一致，已修复 14 项高危/中危
