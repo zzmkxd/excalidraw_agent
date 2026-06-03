@@ -157,6 +157,33 @@
 | `frontend/src/App.tsx` | 修改 | +~130 行：选中监听 + textOverflow/overlaps/nearby 计算 + WS 发送 |
 | `src/index.ts` | 修改 | +2 MCP 工具定义 + handler，import lastSelection |
 
+### Phase 2 报错与解决记录
+
+| # | 报错 | 阶段 | 根因 | 解决方案 |
+|---|------|------|------|---------|
+| — | **零编译错误** | 全部 | Phase 1 审计提前发现了 onSelectionChange 不存在的问题，Phase 2 直接使用 onChange + useRef diff 方案 | — |
+
+本次实施意外顺利——4 个文件一次性全部通过 TypeScript 和 Vite 编译，无任何报错。主要原因：
+1. Phase 1 审计已在 Phase 2 实施前发现并修正了关键设计问题（onSelectionChange 不存在、WS message 监听需新增等）
+2. 复用已有代码模式（types.ts 的 WS 消息类型模式、index.ts 的工具定义模式、server.ts 的 WS 连接处理模式）
+
+### 与原始计划的偏差
+
+| 计划项 | 原方案 | 实际执行 | 偏差原因 |
+|--------|--------|---------|---------|
+| fontFamily | 硬编码 `'Virgil'` | 数字编码映射表（1=Virgil, 2=Helvetica, 3=Cascadia, 4=Assistant, 5=Excalifont） | Excalidraw 内部使用数字编码，需映射为 CSS font-family |
+| WS 调试端点 | 无需额外端点 | 新增 `GET /api/selection` | 方便在不启动 MCP Inspector 的情况下验证选中缓存状态 |
+| get_element_context | 浏览器端计算 | Server 端按需计算（elements Map 遍历） | v1 简化——浏览器端算 nearby 在选中时触发，Server 端算在工具被调用时触发，两者互补 |
+| onChange 参数 | 匿名箭头函数 `() => {}` | 扩展为接收 `(elements, appState)` | 需要 `appState.selectedElementIds` 做 diff，`elements` 用于过滤选中元素 |
+
+### 待浏览器验证
+
+Phase 2 的代码编译通过但**尚未在真实浏览器中端到端验证**。需确认以下行为：
+1. 画布上点击矩形 → `selectedElementIds` 变化 → `onChange` 触发 → WS 发送 `element_selected`
+2. Server 收到 WS 消息 → `lastSelection` 更新
+3. MCP 工具 `get_selection` 返回选中元素的结构化数据
+4. textOverflow 计算：创建 width=80 的文字矩形 → 选中 → overflow=true
+
 ## [2026-06-03] 文档审计：交叉验证 plan vs alternatives vs 实际代码
 
 ### 审计发现 32 项不一致，已修复 14 项高危/中危
