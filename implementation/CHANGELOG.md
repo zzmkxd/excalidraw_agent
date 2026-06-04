@@ -282,3 +282,48 @@ Phase 3 启动条件：
 | `src/arrow-utils.ts` | 新建 +104 行 | computeEdgePoint + resolveArrowBindings |
 | `src/server.ts` | 修改 | export clients/broadcast，auto-start 守卫，删除 inline 函数 |
 | `src/index.ts` | 修改 | 新增 Express+WS+5 个 local 函数，删除 HTTP sync |
+
+---
+
+## Phase 3 开始 — 闭环编辑 + 质检
+
+### [2026-06-04] 步骤 3.1 — 空选中支持
+
+- **文件**：`frontend/src/App.tsx` 第 1038-1043 行
+- **操作**：onChange 中 `currentIds` 为空时发送 `{ type: 'element_selected', elements: [], timestamp }` 到服务端，明确清空 selectionState
+- **设计决策**：之前取消选中不发消息，服务端保留旧数据，Claude 无法区分"从未选中"和"选中后取消"。修复后 `get_selection` 返回 `hasSelection: false`，Claude 据此引导用户点击元素。
+- **验证**：`curl /api/selection` 初始返回 `hasSelection: false`，浏览器点击元素后变 true，点空白后变 false
+- **回退**：`git checkout -- frontend/src/App.tsx`
+
+### [2026-06-04] 步骤 3.2 — update_element sanitize
+
+- **文件**：`src/index.ts` 第 927-932 行
+- **操作**：在 update_element handler 中新增 5 行 sanitize：坐标 `Math.round` + `Math.max(0, ...)`, width/height clamp [20, 5000], fontSize clamp [8, 72]
+- **参照**：tldraw `UpdateActionUtil.ts` 的 sanitize → apply 二阶段模式
+- **验证**：编译通过，坐标自动取整
+- **回退**：`git checkout -- src/index.ts`
+
+### [2026-06-04] 步骤 3.3 — 编写 excalidraw-edit-skill SKILL.md
+
+- **文件**：`skills/excalidraw-edit-skill/SKILL.md`（新建，约 250 行）
+- **操作**：完整编辑工作流 Skill：工具选择决策树 → 4 项结构化质检（textOverflow/overlaps/spacing/readability）→ 编辑循环 → 三重试+降级 → 快照安全网 → 多选支持 → 汇报格式
+- **设计文档**：`implementation/phase-03-skill-design.md`（设计决策记录）
+- **验证**：无编译需求（纯文案）
+- **回退**：`rm -rf skills/excalidraw-edit-skill/`
+
+### [2026-06-04] Phase 3 关键设计决策
+
+| 决策点 | 选择 | 原因 |
+|--------|------|------|
+| 空选中处理 | 发送 `elements: []` | Claude 显式知道用户未选中，避免误判旧数据 |
+| sanitize 位置 | 服务端 handler 层 | 单点实现，覆盖所有 MCP 调用路径 |
+| 质检逻辑位置 | Skill 文案内 | 不硬编码，Claude 根据文案自主执行（灵活可调） |
+| 终端方案 | Claude Code 终端 + Obsidian 侧排 | 零开发成本，Obsidian 内嵌插件延后到 Phase 5 |
+| 工具数量 | Phase 3 不新增 MCP 工具 | 现有 get_selection + update_element + get_canvas_screenshot 足够 |
+
+**Phase 3 代码改动统计**：
+| 文件 | 改动 | 行数 |
+|------|------|------|
+| `frontend/src/App.tsx` | 空选中发送 | +5 行 |
+| `src/index.ts` | update_element sanitize | +5 行 |
+| `skills/excalidraw-edit-skill/SKILL.md` | 新文件 | ~250 行 |
