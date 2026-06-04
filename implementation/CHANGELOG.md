@@ -395,3 +395,30 @@ Phase 3 启动条件：
 | `src/index.ts` | 新增 2 MCP 工具（28→30）+ handler | +65 行 |
 | `src/server.ts` | 新增 POST /api/selection/update | +15 行 |
 | `scripts/obsidian/AI Edit Selected.md` | 新文件 | 80 行 |
+
+### [2026-06-04] fix: REST API text→label 转换
+
+- **文件**：`src/server.ts` 第 84-90 + 321 + 601 行
+- **操作**：server.ts 新增局部 `convertTextToLabel` 函数，在 POST /api/elements 和 POST /api/elements/batch 中调用
+- **原因**：MCP 路径 (index.ts) 已做 text→label 转换，但 REST 路径遗漏。Excalidraw 前端不认矩形上的 `text` 字段，必须用 `label: { text: "..." }`
+- **验证**：重新创建元素后文字在浏览器中正常显示
+- **回退**：`git checkout -- src/server.ts`
+
+### [2026-06-04] fix: EA 脚本 TypeScript 语法
+
+- **文件**：`scripts/obsidian/AI Edit Selected.md`
+- **操作**：移除 TypeScript `as any` 断言、async/await、箭头函数，改用纯 JS 语法
+- **原因**：Obsidian EA 脚本引擎只认 JavaScript，`as` 关键字导致解析期崩溃
+- **验证**：Obsidian 中选中小人按 Ctrl+Alt+E → curl /api/selection 收到 6 个元素
+- **回退**：`git checkout -- scripts/obsidian/AI Edit Selected.md`
+
+### [2026-06-04] 编辑闭环端到端验证
+
+- **测试场景**：svc1 (蓝色) 与 svc2 (绿色) 部分重叠
+- **验证步骤**：
+  1. 浏览器点击 svc1 → get_selection 返回 overlaps: [{svc2, area=1200, moderate}]
+  2. 质检分析 → 制定修复：svc2 右移 80px (x: 140→220)
+  3. snapshot_scene("before-fix-overlap-svc1-svc2") → 3 elements backed up
+  4. update_element({id:"svc2", x:220}) → broadcast 实时推送
+  5. 浏览器确认绿色方块右移 → 再点 svc1 → overlaps: [] ✅
+- **验证通过**：完整闭环 "选中→分析→快照→修改→截图→验证" 流程
