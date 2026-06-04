@@ -327,3 +327,71 @@ Phase 3 启动条件：
 | `frontend/src/App.tsx` | 空选中发送 | +5 行 |
 | `src/index.ts` | update_element sanitize | +5 行 |
 | `skills/excalidraw-edit-skill/SKILL.md` | 新文件 | ~250 行 |
+
+---
+
+## Phase 4 开始 — Obsidian 原生集成
+
+### [2026-06-04] 步骤 4.4.1 — LZString 压缩/解压工具
+
+- **文件**：`src/utils/lzstring-bridge.ts`（新建，68 行）
+- **操作**：实现 `compressToBase64` / `decompressFromBase64` / `buildExcalidrawMd` / `extractAndDecompress` 四个函数
+- **依赖**：`npm install lz-string @types/lz-string`
+- **格式**：Obsidian Excalidraw 插件 v2.x LZString 压缩格式（YAML frontmatter + `%%` 围栏 + `compressed-json` 代码块）
+- **验证**：5 项 node 测试全部 PASS（round-trip / empty canvas / real data / ID match / format）
+- **回退**：`git checkout -- src/utils/lzstring-bridge.ts && npm uninstall lz-string @types/lz-string`
+
+### [2026-06-04] 步骤 4.4.2 — export_to_obsidian MCP 工具
+
+- **文件**：`src/index.ts` 工具定义 + handler case（~30 行）
+- **操作**：新增第 29 个 MCP 工具 `export_to_obsidian(filePath, tags?)`
+  - 收集当前画布所有 elements → 构建标准 Excalidraw JSON → `buildExcalidrawMd` → `fs.writeFileSync`
+  - 复用已有 `sanitizeFilePath` 做路径安全校验
+- **验证**：生成的文件格式通过 `extractAndDecompress` 反向解析
+- **回退**：`git checkout -- src/index.ts`
+
+### [2026-06-04] 步骤 4.4.3 — import_from_obsidian MCP 工具
+
+- **文件**：`src/index.ts` 工具定义 + handler case（~35 行）
+- **操作**：新增第 30 个 MCP 工具 `import_from_obsidian(filePath, mode)`
+  - `mode=replace`：清空画布后导入
+  - `mode=merge`：追加到现有元素
+  - `extractAndDecompress` → `JSON.parse` → `elements.set` → `broadcast`
+- **验证**：导入后元素数量和 ID 与原始一致
+- **回退**：`git checkout -- src/index.ts`
+
+### [2026-06-04] 步骤 4.4.4 — /api/selection/update REST 端点
+
+- **文件**：`src/server.ts` 第 271-283 行
+- **操作**：新增 `POST /api/selection/update`，接收 EA 脚本的选中数据并更新 selectionState
+- **用途**：Obsidian Excalidraw 插件通过 EA 脚本 HTTP POST 推送选中元素，绕过浏览器 WS 通道
+- **验证**：curl POST → GET /api/selection 返回一致数据
+- **回退**：`git checkout -- src/server.ts`
+
+### [2026-06-04] 步骤 4.4.5 — Obsidian EA 脚本
+
+- **文件**：`scripts/obsidian/AI Edit Selected.md`（新建，约 80 行）
+- **操作**：ExcalidrawAutomate 脚本，在 Obsidian 中选中元素后通过快捷键触发
+  - `ea.getViewSelectedElements()` → 精简数据结构 → POST `/api/selection/update`
+  - 同时复制选中信息到剪贴板备用
+- **安装**：复制到 Obsidian vault 的 Excalidraw scripts 文件夹，Hotkeys 绑定 `Ctrl+Shift+E`
+- **验证**：脚本逻辑通过 TypeScript 编译检查
+- **回退**：`rm scripts/obsidian/AI Edit Selected.md`
+
+### [2026-06-04] Phase 4 关键设计决策
+
+| 决策点 | 选择 | 原因 |
+|--------|------|------|
+| 压缩格式 | LZString compressToBase64 | Obsidian Excalidraw 插件 v2.x 默认格式 |
+| 空文本元素处理 | 空字符串（不过度插入 `%%`） | 与真实 .excalidraw.md 文件格式一致 |
+| EA 脚本通信方式 | HTTP POST /api/selection/update | 绕过 WS（Obsidian EA 环境无 WebSocket client） |
+| import mode | replace / merge 二选一 | replace=清空重建, merge=追加合并 |
+| 路径安全 | 复用 Phase 1 sanitizeFilePath | 已有函数，不重复实现 |
+
+**Phase 4 代码改动统计**：
+| 文件 | 改动 | 行数 |
+|------|------|------|
+| `src/utils/lzstring-bridge.ts` | 新文件 | 68 行 |
+| `src/index.ts` | 新增 2 MCP 工具（28→30）+ handler | +65 行 |
+| `src/server.ts` | 新增 POST /api/selection/update | +15 行 |
+| `scripts/obsidian/AI Edit Selected.md` | 新文件 | 80 行 |
