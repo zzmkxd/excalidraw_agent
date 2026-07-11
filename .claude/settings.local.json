@@ -146,7 +146,20 @@
       "Bash(node -e \"const p = require\\('./node_modules/@modelcontextprotocol/sdk/package.json'\\); console.log\\(p.version\\)\")",
       "Bash(node -e \"const fs=require\\('fs'\\); const c=fs.readFileSync\\('tsconfig.json','utf8'\\); console.log\\(JSON.stringify\\(c.slice\\(c.lastIndexOf\\('jsx'\\)\\)\\)\\)\")",
       "Bash(node -e \"JSON.parse\\(require\\('fs'\\).readFileSync\\('tsconfig.json','utf8'\\)\\); console.log\\('tsconfig.json: valid JSON'\\)\")",
-      "Bash(node -e \"JSON.parse\\(require\\('fs'\\).readFileSync\\('package.json','utf8'\\)\\); console.log\\('package.json: valid JSON'\\)\")"
+      "Bash(node -e \"JSON.parse\\(require\\('fs'\\).readFileSync\\('package.json','utf8'\\)\\); console.log\\('package.json: valid JSON'\\)\")",
+      "Bash(curl -s http://localhost:3000/api/elements)",
+      "Bash(node -e \"const r=JSON.parse\\(require\\('fs'\\).readFileSync\\('C:/Users/Ourten/AppData/Local/Temp/elements-check.json','utf8'\\)\\); const e=r.elements[0]; console.log\\('Type:',e.type\\); console.log\\('Text raw:', JSON.stringify\\(e.text || e.label?.text\\)\\); console.log\\('Is valid UTF8 Chinese:', /[一-鿿]/.test\\(e.text||''\\)\\)\")",
+      "Bash(node *)",
+      "mcp__excalidraw-ai__export_to_obsidian",
+      "Bash(export EXCALIDRAW_EXPORT_DIR=\"E:/Learn_zone/Mark_down\")",
+      "mcp__excalidraw-ai__bind_arrows",
+      "Bash(cp \"E:/Learn_zone/Code_zone/learn_git/test-flowchart.excalidraw.md\" \"E:/Learn_zone/Mark_down/Ob_Responsity/Coding_Responsity/test-flowchart.excalidraw.md\")",
+      "Bash(rm \"E:/Learn_zone/Code_zone/learn_git/test-flowchart.excalidraw.md\")",
+      "mcp__excalidraw-ai__import_from_obsidian",
+      "Bash(Get-ChildItem -Path vendors/mcp_excalidraw/src -Recurse -Depth 2 -Name)",
+      "Bash(Sort-Object)",
+      "Bash(Get-ChildItem -Path vendors/mcp_excalidraw -File -Name)",
+      "Bash(Get-ChildItem *)"
     ]
   },
   "enableAllProjectMcpServers": true
