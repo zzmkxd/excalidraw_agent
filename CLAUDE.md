@@ -13,7 +13,7 @@ npm run soak:vault         # 仓库语义压测（真实组件名 + seq preset�
 npm test
 ```
 
-MCP 配置：根目录 `.mcp.json`（服务名 `excalidraw-ai`）。改源码后须 `npm run build`，下次 tool 调用才加载新 `dist/`。
+MCP 配置：Cursor 用 `.cursor/mcp.json`，Claude Code 用根目录 `.mcp.json`（服务名 `excalidraw-ai`）。改源码后须 `npm run build`，再重启客户端才加载新 `dist/`。
 
 ## 红线
 

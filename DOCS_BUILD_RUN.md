@@ -8,7 +8,8 @@
 
 ```
 learn_git/                          # 主仓库（本仓库）
-├── .mcp.json                       # Cursor / Claude Code MCP 服务器配置
+├── .cursor/mcp.json                # Cursor IDE / CLI agent MCP 配置（官方路径）
+├── .mcp.json                       # Claude Code MCP 配置（Cursor 不读此文件）
 ├── .claude/settings.local.json     # Claude Code 权限等本地设置（非 MCP 入口）
 ├── DOCS_BUILD_RUN.md               # 本文件：构建启动运行指南
 ├── DOCS_ISSUES.md                  # 开发问题与规划
@@ -104,20 +105,46 @@ npm run type-check
 
 ### 5.1 Cursor / Claude Code 中自动启动（推荐）
 
-MCP 服务器由客户端按需拉起，配置在仓库根目录 `.mcp.json`（不是 `.claude/settings.local.json`）：
+MCP 服务器由客户端按需拉起。**两套配置，客户端不同：**
+
+| 客户端 | 配置文件 | 说明 |
+|--------|----------|------|
+| **Cursor IDE / CLI `agent`** | [`.cursor/mcp.json`](.cursor/mcp.json) | Cursor 官方路径；也可用全局 `~/.cursor/mcp.json` |
+| **Claude Code** | [`.mcp.json`](.mcp.json) | Claude Code 读仓库根；Cursor **不读** 此文件 |
+
+不要把 MCP 写进 `.claude/settings.local.json`。
+
+Cursor 项目配置示例（`.cursor/mcp.json`）：
 
 ```json
 {
   "mcpServers": {
     "excalidraw-ai": {
-      "command": "node",
+      "type": "stdio",
+      "command": "E:\\Learn_zone\\Environment\\nodejs\\node.exe",
       "args": ["E:\\Learn_zone\\Code_zone\\learn_git\\vendors\\mcp_excalidraw\\dist\\index.js"],
       "env": {
-        "EXCALIDRAW_EXPORT_DIR": "E:/Learn_zone/Mark_down"
+        "EXCALIDRAW_EXPORT_DIR": "E:/Learn_zone/Mark_down",
+        "NODE_DISABLE_COLORS": "1",
+        "NO_COLOR": "1"
       }
     }
   }
 }
+```
+
+Windows 要点：
+- `command` 写 **node.exe 绝对路径**（GUI/IDE PATH 往往没有 `node`）
+- `args` 也写 **绝对路径**；CLI 对 `${workspaceFolder}` 展开不可靠，展开失败会立刻 `Connection closed`
+- 改配置后需 `agent mcp enable excalidraw-ai`（或 IDE 里重新批准），再重启会话
+- 改源码后须 `npm run build`，再 **重启 Cursor / 新开 agent** 才加载新 `dist/`
+
+CLI 自检：
+
+```bash
+cd E:\Learn_zone\Code_zone\learn_git
+agent mcp list
+agent mcp list-tools excalidraw-ai
 ```
 
 无需手动启动，调用 MCP tool 时会自动拉起进程。工具名前缀为 `mcp__excalidraw-ai__*`。

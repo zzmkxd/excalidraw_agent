@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "excalidraw-ai": {
+      "type": "stdio",
+      "command": "E:\\Learn_zone\\Environment\\nodejs\\node.exe",
+      "args": [
+        "E:\\Learn_zone\\Code_zone\\learn_git\\vendors\\mcp_excalidraw\\dist\\index.js"
+      ],
+      "env": {
+        "EXCALIDRAW_EXPORT_DIR": "E:/Learn_zone/Mark_down",
+        "NODE_DISABLE_COLORS": "1",
+        "NO_COLOR": "1"
+      }
+    }
+  }
+}

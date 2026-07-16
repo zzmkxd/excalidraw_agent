@@ -15,7 +15,8 @@ AI 约定见 [CLAUDE.md](CLAUDE.md)。人类上手见下表。
 ## 目录速览
 
 - `vendors/mcp_excalidraw/` — MCP 服务器（独立 git 子模块）
-- `.mcp.json` — MCP 启动配置（`excalidraw-ai`）
+- `.cursor/mcp.json` — Cursor IDE / CLI MCP 配置（`excalidraw-ai`）
+- `.mcp.json` — Claude Code MCP 配置（Cursor 不读）
 - [`archive/`](archive/) — 历史调研与早期实施笔记（**非现役**）
 
 > 子模块 `README.md` 含上游 canvas/Docker 叙事；本地以 `DOCS_BUILD_RUN.md` / `DOCS_ISSUES.md` / `CLAUDE.md` 为准。
