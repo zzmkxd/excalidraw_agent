@@ -235,12 +235,16 @@ Ob_Responsity/Coding_Responsity/暂存/插件开发测试/<name>.excalidraw.md
 ### 出图写法（形状可直接带 text）
 
 ```
-batch_create_elements — 形状带 text（rectangle/diamond/ellipse）
+apply_style_preset / lookup_style_tokens — 令牌 → hex（支持 node:accent 或 nodes.accent）
+batch_create_elements — 形状带 text（rectangle/diamond/ellipse）；颜色用上一步 hex
 bind_arrows — 连接 + 箭头标签（同节点对自动 gap=10 平移；可手写 gap/snap 覆盖）
 export_to_obsidian — filePath 指向暂存目录
+# 改图定位可用 describe_scene；最终观感以 Obsidian 打开导出文件为准
 ```
 
 无需再拆「形状 → 独立 text → 箭头」三阶段。同对 ≥2 条箭头会自动错开；≥3 条默认 `snap=false`。
+
+ListTools **不展示**（MCP-only 不可用）：`create_from_mermaid`、`export_to_image`、`get_canvas_screenshot`、`get_selection`、`set_viewport`。
 
 ### 改代码后生效
 

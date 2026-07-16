@@ -17,7 +17,7 @@
 
 ## 二、待办（按优先级）
 
-### 已完成（P1–P5 + R0–R3 + V0–V3）
+### 已完成（P1–P5 + R0–R3 + V0–V3 + O1–O3）
 
 | ID | 项 | 状态 |
 |----|-----|------|
@@ -33,6 +33,9 @@
 | V0–V1 | 语义主题锁定 + `soak:vault` 两图 | ✅ |
 | V2 | 痛点清单 — **无**（见 `VAULT_PAIN_LOG.md`） | ✅ |
 | V3 | 无证据 → 未改 checklist/模板；仅 docs | ✅ |
+| O1 | ListTools + capabilities 同源隐藏 5 废 tool | ✅ |
+| O2 | `lookup_style_tokens` + `activePresetName`；guide-base 说明 | ✅ |
+| O3 | `describe_scene`：preset / checklist / 改图提示 | ✅ |
 
 ```bash
 cd vendors/mcp_excalidraw && npm run smoke:all      # 结构 QA（简化场景）
@@ -52,9 +55,12 @@ cd vendors/mcp_excalidraw && npm run soak:vault    # 仓库语义压测
 
 ### 下一优先（功能）
 
-1. **Live MCP 同主题手搓**（可选）— 会话有 `excalidraw-ai` 时对照 `soak:vault`  
-2. **checklist 色板并集 / 模板微调** — 仅当真实乱色或漏结构时再加  
-3. P6 / Mermaid / 截图 — 仍搁置  
+1. **真用改图** — 真实主题出图后用 `describe_scene` + `update`/`align` 迭代；观感仍以 Obsidian 目视为准  
+2. **Live MCP 同主题手搓**（可选）  
+3. **checklist 色板并集 / 模板微调** — 有乱色或漏结构证据再加  
+4. P6 / Mermaid 真实现 / 截图 — 搁置  
+
+隐藏的废 tool（仍可误调得错误文案）：`create_from_mermaid`、`export_to_image`、`get_canvas_screenshot`、`get_selection`、`set_viewport`。配色：`apply_style_preset` → `lookup_style_tokens` → `batch_create`。
 
 ---
 
@@ -79,6 +85,7 @@ cd vendors/mcp_excalidraw && npm run soak:vault    # 仓库语义压测
 | R2 | R1 无误报/无乱色/时序已水平 → 未扩色板与水平箭头规则 |
 | R3 | DOCS_*：smoke≠模板忠实；`soak:faithful`；下一优先真实 vault 图 |
 | V0–V3 | `soak:vault` 语义两图；痛点无 → 未扩规则；主题锚定仓库文档 |
+| O1–O3 | 隐藏废 tool；`lookup_style_tokens`；describe_scene 改图辅助 |
 
 ---
 
