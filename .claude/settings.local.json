@@ -159,7 +159,19 @@
       "Bash(Get-ChildItem -Path vendors/mcp_excalidraw/src -Recurse -Depth 2 -Name)",
       "Bash(Sort-Object)",
       "Bash(Get-ChildItem -Path vendors/mcp_excalidraw -File -Name)",
-      "Bash(Get-ChildItem *)"
+      "Bash(Get-ChildItem *)",
+      "PowerShell(npx --prefix E:\\\\Learn_zone\\\\Code_zone\\\\learn_git\\\\vendors\\\\mcp_excalidraw tsc --project E:\\\\Learn_zone\\\\Code_zone\\\\learn_git\\\\vendors\\\\mcp_excalidraw\\\\tsconfig.json 2>&1 | Select-Object -First 20)",
+      "PowerShell(git *)",
+      "mcp__excalidraw-ai__read_diagram_guide",
+      "PowerShell(npx --prefix E:\\\\Learn_zone\\\\Code_zone\\\\learn_git\\\\vendors\\\\mcp_excalidraw tsc --project E:\\\\Learn_zone\\\\Code_zone\\\\learn_git\\\\vendors\\\\mcp_excalidraw\\\\tsconfig.json --noEmit 2>&1)",
+      "PowerShell(npm *)",
+      "PowerShell(Remove-Item *)",
+      "Bash(Remove-Item *)",
+      "PowerShell(Copy-Item *)",
+      "Bash(Select-Object Name)",
+      "mcp__excalidraw-ai__snapshot_scene",
+      "Bash(copy *)",
+      "mcp__excalidraw-ai__set_canvas_font"
     ]
   },
   "enableAllProjectMcpServers": true
