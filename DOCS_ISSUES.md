@@ -6,91 +6,65 @@
 
 ## 一、已知 Bug
 
-### BUG-1：形状内文字导出后消失 — ✅ 已修复（2026-07-16）
+### BUG-1：形状内文字导出后消失 — ✅ 已修复
 
-**修复**：`createLabelBoundElements()` 对 rectangle / diamond / ellipse 生成 bound text。  
-**验收**：`npm run smoke:staging` → `smoke-shape-text.excalidraw.md`。形状可直接带 `text`。
+见 Phase 10。
 
----
-
-### BUG-2：create_from_mermaid 不可用 — 本阶段不做
-
-MCP-only 无 DOM。对策：`batch_create_elements` + `bind_arrows`。
-
----
-
-### BUG-3：get_canvas_screenshot 不可用 — 本阶段不做
-
-验收用 Obsidian 打开导出文件，或 `describe_scene`。
+### BUG-2 / BUG-3：Mermaid / 截图 — 本阶段不做（DOM）
 
 ---
 
 ## 二、待办（按优先级）
 
-### P1 — 形状文字绑定 — ✅ 已完成
+### P1 — 形状文字绑定 — ✅
 
-见 BUG-1。
+### P2 — 全局字体切换验证（#99）— ✅ 已完成（2026-07-16）
 
----
+`npm run smoke:staging` → `smoke-font.excalidraw.md`：rectangle / diamond / ellipse / text / arrow 统一 `fontFamily=5` 后导出通过结构验收。
 
-### P2 — 全局字体切换验证（#99）— 部分完成
+### P3 — 模板 checklist 程序化校验（#106）— ✅ MVP 已完成（2026-07-16）
 
-- 冒烟默认 `fontFamily: 2` + 中文 bound text 已导出
-- **仍待**：逐元素类型跑 `set_canvas_font` 后在 Obsidian 确认字体保留
+`runSceneChecklist()`（`src/utils/scene-checklist.ts`），在 `batch_create_elements` / `bind_arrows` 响应中返回 `checklistWarnings`（不阻断）：
 
----
-
-### P3 — 模板 checklist 程序化校验（#106）— 下一候选
-
-主线（导出正确性 + 平行箭头）已稳定；下一步可选增强。
-
----
-
-### P4 — labelOffset 智能建议（#107）— ✅ 已完成
-
-`bind_arrows` 响应含 `labelOffsetSuggestions`（`label-offset-suggest.ts`）。  
-标签自动分布已兼容 `startBinding` / `endBinding`。
-
----
-
-### P4b — 同节点对箭头自动 gap 平移 — ✅ 已完成（2026-07-16）
-
-`assignParallelGaps()`（`arrow-utils.ts`，STAGGER=**10**）：
-
-| 场景 | 行为 |
+| code | 规则 |
 |------|------|
-| 同向 2 条 | gap = -5, +5 |
-| 同向 3+ 条 | gap = -10, 0, +10…；自动 `snap=false` |
-| 往返（request/response） | 两侧同 gap=10（相反方向产生平行错开） |
-| 显式 `gap` / `snap` | 不覆盖 |
+| `shape_label_missing_bound_text` | 有 label 无 bound text |
+| `shape_without_text` | 形状无文字 |
+| `arrow_unbound` | 箭头无端点绑定 |
+| `parallel_arrows_coincident` | 同对箭头 y 重合 |
+| `font_size_too_small` | fontSize &lt; 12 |
+| `shapes_overlap` | 形状 AABB 重叠 &gt;50% |
 
-Obsidian 目视：`smoke-sequence.excalidraw.md` 往返线已确认错开。
+后续可再扩模板专用规则。
 
----
+### P4 / P4b — labelOffset 建议 + 自动 gap — ✅
 
-### P5 — 模板端到端冒烟
+### P5 — 模板端到端冒烟 — ✅ 结构验收全绿（2026-07-16）
 
-| 图类型 | flowchart | architecture | ER | data-flow | sequence | mind-map | org-chart |
-|--------|-----------|-------------|-----|-----------|----------|----------|-----------|
-| 程序化导出 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Obsidian 目视 | 待确认 | 待确认 | 待确认 | 待确认 | ✅ 已确认 | 待确认 | 待确认 |
+| 图类型 | 程序化导出 | 结构 QA（`smoke:verify`） |
+|--------|-----------|---------------------------|
+| flowchart | ✅ | ✅ |
+| architecture | ✅ | ✅ |
+| ER | ✅ | ✅ |
+| data-flow | ✅ | ✅ |
+| sequence | ✅ | ✅（含 Obsidian 目视确认 gap） |
+| mind-map | ✅ | ✅ |
+| org-chart | ✅ | ✅ |
+| font（P2） | ✅ | ✅ |
 
 ```bash
-cd vendors/mcp_excalidraw && npm run smoke:staging
+cd vendors/mcp_excalidraw && npm run smoke:all
 ```
 
-暂存目录：`E:/Learn_zone/Mark_down/Ob_Responsity/Coding_Responsity/暂存/插件开发测试/smoke-*.excalidraw.md`
+报告：`暂存/插件开发测试/SMOKE_VERIFY_REPORT.md`
 
----
-
-### P6 — Obsidian 界面集成（#95）— 远期搁置
+### P6 — Obsidian 界面集成 — 远期搁置
 
 ---
 
 ## 三、不做
 
-- REST / WebSocket / 完整 CI / 截图 E2E
-- 恢复 Mermaid / canvas screenshot（DOM）
+- REST / WebSocket / 完整 CI / 截图 E2E / Mermaid DOM
 
 ---
 
@@ -98,20 +72,15 @@ cd vendors/mcp_excalidraw && npm run smoke:staging
 
 | Phase | 内容 |
 |-------|------|
-| 1-2 | MCP + Canvas 合并单进程，结构化选中反馈，闭环编辑 + 质检 |
-| 3-4 | 项目精简：降级 REST/WS，MCP-only |
-| 5 | 箭头标签防重叠：gap / labelOffset / 自动分布 |
-| 6 | 中文本地化 + 字体 5 级体系 |
-| 7-8 | 架构图与 7 种模板泛化，preset 令牌统一 |
-| 9 | Snap + startBinding/endBinding |
-| 10 | 形状文字 bound text + 暂存冒烟 + labelOffset 建议 |
-| 11 | 同节点对自动 gap 平移（含 3 条、往返）；STAGGER=10 |
+| 1–9 | 见历史 |
+| 10 | 形状 bound text + 暂存冒烟 + labelOffset 建议 |
+| 11 | 同节点对自动 gap（STAGGER=10；3 条+往返） |
+| 12 | 硬化：smoke 结构 QA + font 冒烟；checklist MVP |
 
 ---
 
-## 五、下一阶段建议顺序
+## 五、下一阶段建议
 
-1. **P5 余量** — Obsidian 打开其余 `smoke-*.excalidraw.md` 目视勾选  
-2. **P2** — `set_canvas_font` 全类型导出验证  
-3. **P3** — checklist 程序化校验（吞吐增强）  
-4. **P6** — 仍搁置  
+1. 用真实笔记图压 checklist / 模板（非 smoke）  
+2. 按需扩展 checklist 规则（颜色令牌、图类型专用）  
+3. P6 / Mermaid 仍搁置  

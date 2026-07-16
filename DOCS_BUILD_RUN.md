@@ -160,12 +160,14 @@ npm run test:bind
 # 等价于: npm run build:server && node scripts/check-local-bind.mjs
 ```
 
-暂存目录冒烟（构建 + 导出多张 smoke 图到 Obsidian vault）：
+暂存目录冒烟（构建 + 导出 + 结构验收）：
 ```bash
-npm run smoke:staging
-# 等价于: npm run build:server && node scripts/smoke-export-staging.mjs
-# 单套件: node scripts/smoke-export-staging.mjs shape-text
+npm run smoke:all
+# = smoke:staging（导出含 font） + smoke:verify（结构 QA）
+# 单套件: node scripts/smoke-export-staging.mjs font
 ```
+
+`batch_create_elements` / `bind_arrows` 响应含 `checklistWarnings`（告警不阻断）。
 
 ---
 
