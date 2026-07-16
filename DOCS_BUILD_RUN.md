@@ -174,7 +174,15 @@ npm run soak:faithful
 # 产出: wip-soak-architecture.excalidraw.md / wip-soak-sequence.excalidraw.md
 ```
 
-> **smoke ≠ 模板忠实**：smoke 套件是简化结构 QA；对照 template 的完整形状用 `soak:faithful`。
+仓库语义压测（真实组件名 + sequence-diagram preset 色）：
+```bash
+npm run soak:vault
+# = build:server + scripts/soak-vault-themes.mjs
+# 产出: wip-vault-architecture.excalidraw.md / wip-vault-sequence.excalidraw.md
+# 痛点: VAULT_PAIN_LOG.md
+```
+
+> **smoke ≠ 模板忠实 ≠ 语义压测**：smoke=结构 QA；`soak:faithful`=模板形状；`soak:vault`=工作区真实语义。
 
 `batch_create_elements` / `bind_arrows` 响应含 `checklistWarnings`（告警不阻断）。
 
@@ -221,6 +229,7 @@ Ob_Responsity/Coding_Responsity/暂存/插件开发测试/<name>.excalidraw.md
 |------|------|
 | `smoke-` | 自动/回归冒烟（`npm run smoke:staging` 产出；简化结构 QA） |
 | `wip-soak-` | 模板忠实压测（`npm run soak:faithful`） |
+| `wip-vault-` | 仓库语义压测（`npm run soak:vault`） |
 | `wip-` | 手工迭代中的草稿 |
 
 ### 出图写法（形状可直接带 text）

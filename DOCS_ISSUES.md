@@ -17,7 +17,7 @@
 
 ## 二、待办（按优先级）
 
-### 已完成（P1–P5 + R0–R2）
+### 已完成（P1–P5 + R0–R3 + V0–V3）
 
 | ID | 项 | 状态 |
 |----|-----|------|
@@ -28,30 +28,33 @@
 | P5 | 简化 smoke + `smoke:verify` **结构 QA** 全绿（≠模板忠实） | ✅ |
 | R0 | checklist 豁免 surface / activation；line 生命线不要求绑定 | ✅ |
 | R1 | `soak:faithful` 架构+时序两图（表面/生命线/激活条） | ✅ |
-| R2 | 按 R1 证据扩规则 — **无缺口可扩**（见下） | ✅ |
+| R2 | 按 R1 证据扩规则 — **无缺口可扩** | ✅ |
 | R3 | 文档同步（smoke ≠ 模板忠实；`soak:faithful`） | ✅ |
+| V0–V1 | 语义主题锁定 + `soak:vault` 两图 | ✅ |
+| V2 | 痛点清单 — **无**（见 `VAULT_PAIN_LOG.md`） | ✅ |
+| V3 | 无证据 → 未改 checklist/模板；仅 docs | ✅ |
 
 ```bash
-cd vendors/mcp_excalidraw && npm run smoke:all   # 结构 QA（简化场景）
-cd vendors/mcp_excalidraw && npm run soak:faithful  # 模板忠实压测
+cd vendors/mcp_excalidraw && npm run smoke:all      # 结构 QA（简化场景）
+cd vendors/mcp_excalidraw && npm run soak:faithful # 模板忠实压测
+cd vendors/mcp_excalidraw && npm run soak:vault    # 仓库语义压测
 ```
 
-报告 / 产物：`暂存/插件开发测试/SMOKE_VERIFY_REPORT.md`、`wip-soak-architecture.excalidraw.md`、`wip-soak-sequence.excalidraw.md`
+产物：`wip-soak-*`、`wip-vault-architecture.excalidraw.md`、`wip-vault-sequence.excalidraw.md`、`VAULT_PAIN_LOG.md`
 
-**smoke ≠ 模板忠实**：`smoke-sequence` 仅 3 框+箭头（无生命线/激活条）；`smoke` architecture 无 surface。P5 验收语义是结构 QA，不是对照 template 全文。
+**smoke ≠ 模板忠实 ≠ 语义压测**：smoke=结构 QA；`soak:faithful`=模板形状；`soak:vault`=`.mcp.json`/`DOCS_*` 真实组件名 + sequence-diagram preset 色。
 
-**R2 证据（未加规则）**：时序消息已水平（`dy=0`）；色均在 clean-tech；架构跨层斜线属预期，不宜全局「箭头必须水平」。色板并集 / 时序水平规则等真实 vault 乱色或斜线再加。
+**V 主题说明**：vault 散文不足（`逻辑图测试/` 多为旧图）；主题锚定仓库权威文档，不复刻旧测试图。
 
-**模板文案**：soak 效果可接受；**暂不改** `*.template.md`，有真实出图痛点再优化。
+**V2 证据**：时序 `dy=0`；色均在 clean-tech / sequence-diagram；checklist 无误报 → **未加**色板并集 / 水平箭头规则；**未改**模板。
 
 ### P6 — Obsidian 界面集成 — 远期搁置
 
 ### 下一优先（功能）
 
-1. **真实 vault 主题图** — 笔记内容走 guide → batch_create → bind_arrows → export（live MCP 可选；本地以 `soak:faithful` 为基线）  
-2. **checklist 色板并集** — 仅当真实图出现随意 hex 时再加  
-3. **模板优化** — 有痛点再说（非当前必做）  
-4. P6 / Mermaid / 截图 — 仍搁置  
+1. **Live MCP 同主题手搓**（可选）— 会话有 `excalidraw-ai` 时对照 `soak:vault`  
+2. **checklist 色板并集 / 模板微调** — 仅当真实乱色或漏结构时再加  
+3. P6 / Mermaid / 截图 — 仍搁置  
 
 ---
 
@@ -75,6 +78,7 @@ cd vendors/mcp_excalidraw && npm run soak:faithful  # 模板忠实压测
 | R1 | `scripts/soak-template-faithful.mjs` + `npm run soak:faithful` |
 | R2 | R1 无误报/无乱色/时序已水平 → 未扩色板与水平箭头规则 |
 | R3 | DOCS_*：smoke≠模板忠实；`soak:faithful`；下一优先真实 vault 图 |
+| V0–V3 | `soak:vault` 语义两图；痛点无 → 未扩规则；主题锚定仓库文档 |
 
 ---
 

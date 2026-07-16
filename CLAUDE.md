@@ -9,6 +9,7 @@ cd vendors/mcp_excalidraw
 npm ci && npm run build
 npm run smoke:all          # 简化结构 QA（≠模板忠实）
 npm run soak:faithful      # 模板忠实压测（surface / 生命线 / 激活条）
+npm run soak:vault         # 仓库语义压测（真实组件名 + seq preset）
 npm test
 ```
 
