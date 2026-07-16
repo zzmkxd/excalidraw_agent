@@ -160,6 +160,13 @@ npm run test:bind
 # 等价于: npm run build:server && node scripts/check-local-bind.mjs
 ```
 
+暂存目录冒烟（构建 + 导出多张 smoke 图到 Obsidian vault）：
+```bash
+npm run smoke:staging
+# 等价于: npm run build:server && node scripts/smoke-export-staging.mjs
+# 单套件: node scripts/smoke-export-staging.mjs shape-text
+```
+
 ---
 
 ## 七、环境变量
@@ -180,6 +187,47 @@ npm run test:bind
 | `E:\Learn_zone\Code_zone\learn_git\vendors\mcp_excalidraw\` | MCP 服务器源码 |
 | `E:\Learn_zone\Mark_down\` | Obsidian vault（EXCALIDRAW_EXPORT_DIR） |
 | `E:\Learn_zone\Mark_down\Ob_Responsity\Coding_Responsity\` | Obsidian 编码笔记 |
+| `...\Coding_Responsity\暂存\插件开发测试\` | **MCP 调试导出暂存区**（见下节） |
+
+---
+
+## 八-b、插件开发测试 — 调试约定
+
+调试闭环：MCP 生成 → `export_to_obsidian` → Obsidian 打开暂存文件目视验收。
+
+### 导出路径
+
+- 基目录：`EXCALIDRAW_EXPORT_DIR` = `E:/Learn_zone/Mark_down`
+- 相对 `filePath`（推荐）：
+
+```
+Ob_Responsity/Coding_Responsity/暂存/插件开发测试/<name>.excalidraw.md
+```
+
+### 命名前缀
+
+| 前缀 | 用途 |
+|------|------|
+| `smoke-` | 自动/回归冒烟（`npm run smoke:staging` 产出） |
+| `wip-` | 手工迭代中的草稿 |
+
+### 出图写法（形状可直接带 text）
+
+```
+batch_create_elements — 形状带 text（rectangle/diamond/ellipse）
+bind_arrows — 连接 + 箭头标签（同节点对自动 gap=10 平移；可手写 gap/snap 覆盖）
+export_to_obsidian — filePath 指向暂存目录
+```
+
+无需再拆「形状 → 独立 text → 箭头」三阶段。同对 ≥2 条箭头会自动错开；≥3 条默认 `snap=false`。
+
+### 改代码后生效
+
+```bash
+cd vendors/mcp_excalidraw
+npm run build
+# 下次 MCP 调用会拉起新进程；或先跑 npm run smoke:staging 做本地验收
+```
 
 ---
 
@@ -193,7 +241,10 @@ npm run test:bind
 调用任意 MCP tool（如 `describe_scene`），若返回正常结果则连接正常。
 
 ### Q: 导出的 .excalidraw.md 在哪？
-由 `EXCALIDRAW_EXPORT_DIR` 环境变量决定，当前配置为 `E:/Learn_zone/Mark_down/`。
+由 `EXCALIDRAW_EXPORT_DIR` 决定（当前 `E:/Learn_zone/Mark_down/`）。调试请写到 `Ob_Responsity/Coding_Responsity/暂存/插件开发测试/`。
+
+### Q: 形状上的文字导出后不见了？
+已修复（Phase 10）。请确认已 `npm run build` 且 MCP 进程已重启。形状请用 `text` 属性；导出后应有 bound text 元素。
 
 ### Q: npm ci 报错？
 确认 Node >= 18，删除 `node_modules` 后重试：
