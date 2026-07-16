@@ -228,7 +228,7 @@ export_to_obsidian — filePath 指向暂存目录
 ```bash
 cd vendors/mcp_excalidraw
 npm run build
-# 下次 MCP 调用会拉起新进程；或先跑 npm run smoke:staging 做本地验收
+# 下次 MCP 调用会拉起新进程；或先跑 npm run smoke:all 做本地验收
 ```
 
 ---
