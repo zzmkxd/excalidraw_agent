@@ -9,7 +9,7 @@ AI 约定见 [CLAUDE.md](CLAUDE.md)。人类上手见下表。
 | 文档 | 用途 |
 |------|------|
 | [DOCS_BUILD_RUN.md](DOCS_BUILD_RUN.md) | 安装、构建、运行、暂存调试、环境变量 |
-| [DOCS_ISSUES.md](DOCS_ISSUES.md) | Bug / 待办 / Phase 1–13（唯一待办源）；下一优先真实笔记压测 |
+| [DOCS_ISSUES.md](DOCS_ISSUES.md) | Bug / 待办 / Phase（唯一待办源）；下一优先真实 vault 主题图 |
 | [CLAUDE.md](CLAUDE.md) | AI 红线与命令速查 |
 
 ## 目录速览

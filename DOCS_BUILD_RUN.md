@@ -167,6 +167,15 @@ npm run smoke:all
 # 单套件: node scripts/smoke-export-staging.mjs font
 ```
 
+模板忠实压测（架构 surface + 时序生命线/激活条；断言 + checklist 无误报）：
+```bash
+npm run soak:faithful
+# = build:server + scripts/soak-template-faithful.mjs
+# 产出: wip-soak-architecture.excalidraw.md / wip-soak-sequence.excalidraw.md
+```
+
+> **smoke ≠ 模板忠实**：smoke 套件是简化结构 QA；对照 template 的完整形状用 `soak:faithful`。
+
 `batch_create_elements` / `bind_arrows` 响应含 `checklistWarnings`（告警不阻断）。
 
 ---
@@ -210,7 +219,8 @@ Ob_Responsity/Coding_Responsity/暂存/插件开发测试/<name>.excalidraw.md
 
 | 前缀 | 用途 |
 |------|------|
-| `smoke-` | 自动/回归冒烟（`npm run smoke:staging` 产出） |
+| `smoke-` | 自动/回归冒烟（`npm run smoke:staging` 产出；简化结构 QA） |
+| `wip-soak-` | 模板忠实压测（`npm run soak:faithful`） |
 | `wip-` | 手工迭代中的草稿 |
 
 ### 出图写法（形状可直接带 text）

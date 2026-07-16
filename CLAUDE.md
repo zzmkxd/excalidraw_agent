@@ -7,7 +7,8 @@ MCP-only Excalidraw 出图工作区：子模块出图 → `export_to_obsidian` �
 ```bash
 cd vendors/mcp_excalidraw
 npm ci && npm run build
-npm run smoke:all          # 导出 + 结构 QA
+npm run smoke:all          # 简化结构 QA（≠模板忠实）
+npm run soak:faithful      # 模板忠实压测（surface / 生命线 / 激活条）
 npm test
 ```
 
