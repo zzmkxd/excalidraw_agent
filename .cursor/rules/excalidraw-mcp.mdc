@@ -1,0 +1,34 @@
+---
+description: Excalidraw 出图必须走 MCP；禁止用脚本代画
+alwaysApply: true
+---
+
+# Excalidraw / MCP 出图硬约束
+
+## 合法路径（唯一）
+
+出图、改图必须通过 MCP 服务 `excalidraw-ai` 的 tools：
+
+1. `read_diagram_guide`（按图类型选 template）
+2. `apply_style_preset` / `lookup_style_tokens`（hex 来自令牌，禁止随机色）
+3. `batch_create_elements`（形状直接带 `text`）
+4. `bind_arrows`
+5. `export_to_obsidian`（路径在 `EXCALIDRAW_EXPORT_DIR` 下）
+6. 告诉用户在 **Obsidian** 打开文件做最终验收
+
+改图：`describe_scene` / `update_element`；或 Obsidian「AI Edit Selected」→ `get_selection` → 必要时 `import_from_obsidian`。
+
+## 禁止
+
+- 用 `scripts/export-*.mjs`、`smoke-*.mjs`、`soak-*.mjs` 给用户画业务图或「工作流说明图」
+- MCP 不可用时改用脚本凑合出图（应说明排障或请用户确认 MCP 已连接）
+- 照抄子模块 skills / 上游 README 里的 browser canvas、截图、Mermaid DOM 路径
+- 恢复 REST / WebSocket / canvas 作为本工作区方案
+
+## 脚本角色
+
+`vendors/mcp_excalidraw/scripts/` 下 smoke/soak/export-* 是早期回归与压测；**质量与模板忠实度不代表产品路径**。仅在用户明确要求跑回归/CI 时使用。若要整改脚本：先归档，再提高质量，勿直接当出图工具迭代。
+
+## 权威文档
+
+`CLAUDE.md`、`DOCS_BUILD_RUN.md`、`DOCS_ISSUES.md`（本仓库根）。`archive/` 非待办源。
