@@ -38,10 +38,12 @@ MCP 配置：Cursor 用 `.cursor/mcp.json`，Claude Code 用根目录 `.mcp.json
 - **选中改图**：文件桥，非 REST；勿照抄 `excalidraw-edit-skill` 的 browser/截图路径；选中超过 30 分钟标 STALE
 - **形状文字**：形状直接带 `text`；勿再拆三阶段 workaround
 - **配色**：API 要 hex；先 `lookup_style_tokens` / `apply_style_preset`，勿随机 hex
-- **平行箭头**：同节点对自动 `gap`（STAGGER=10）；显式 `gap`/`snap` 不被覆盖
+- **平行箭头**：同节点对自动 `gap`（STAGGER=10）；显式 `gap`/`snap` 不被覆盖；跨层不同端点对交叉靠布局同列 + checklist `arrows_cross_layer` 警告（不自动改线）
+- **图内文案**：中文用户默认简体中文主标签（`.cursor/rules/diagram-language-zh.mdc`）
+- **出图委派**：优先 `.cursor/agents/excalidraw-mcp-drawer`（`.cursor/rules/excalidraw-mcp-subagent.mdc`）
 - **验收**：最终观感以 Obsidian 打开导出文件为准；`describe_scene` 只做改图定位
 - **权威文档**：人类与跨会话以根目录 `DOCS_*.md` / `CLAUDE.md` / `.cursor/rules` 为准；子模块上游 README、skills 含过时 canvas 叙事，勿照抄
-- **归档**：`archive/` 为历史调研，**不是待办源**；动脚本前先归档再改质量（见 `DOCS_ISSUES`）
+- **归档**：`archive/` 为历史调研，**不是待办源**；动脚本前先归档再改质量（见 `DOCS_ISSUES` / 根 `goal.md`）
 
 ## 深入文档
 

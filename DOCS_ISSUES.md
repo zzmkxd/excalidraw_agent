@@ -80,28 +80,46 @@ P8 MCP 真用 → P8b 第二张真图 → Q 脚本归档提质 → A 包装 → 
 
 原则：出图只走 MCP；脚本先不动，要动则「先归档再提质」；有观感证据再改 checklist/模板。偏 B（真用），A/C 不抢主线。
 
-### 下一优先 — P8 真用验证（当前）
+### 下一优先 — P8 真用验证（图已出，⏳ 人目视）
 
-**主题**：「本 MCP 工作流说明图」  
-**合法路径**：仅 MCP（`read_diagram_guide` → preset/tokens → `batch_create` → `bind_arrows` → `export_to_obsidian`）→ Obsidian 目视。  
-**禁止**：用 `scripts/export-mcp-workflow*.mjs` / smoke / soak 代画出图（早期手搓/回归；文件暂保留）。
+**主题**：「本 MCP 工作流说明图」+ 配套时序/架构真图  
+**产物（暂存）**：
 
-闭环：
+- `mcp-workflow-guide.excalidraw.md`（flowchart 预设，扁长菱形）
+- `mcp-sequence-bridge.excalidraw.md`
+- `mcp-architecture.excalidraw.md`（中文 + 跨层同列）
 
-1. 确认 MCP `excalidraw-ai` 可用（见 `DOCS_BUILD_RUN`「MCP 排障」）
-2. MCP 出图 → `export_to_obsidian` → 暂存目录
-3. **Obsidian 目视验收**（权威）→ 痛点记入 `VAULT_PAIN_LOG.md`
-4. 不满意：`describe_scene` + `update_element`，或 EA「AI Edit Selected」→ `get_selection`
-5. 有乱色/漏结构证据 → 再扩 checklist / 模板；无证据不改
+**合法路径**：仅 MCP → Obsidian 目视。禁止 scripts 代画。
 
-**完成标准**：认可可当教学/README 示意，或明确还差什么。
+**待领导**：Obsidian 打开上述三文件验收；痛点记 `VAULT_PAIN_LOG.md`。认可后勾 P8/P8b。
+
+**Agent 下一刀**：见根目录 [`goal.md`](goal.md)（Phase Q 脚本债）。
+
+### P8 观感修补 — 架构图交叉 + 图内中文（2026-08-14，✅）
+
+**证据**：`mcp-architecture.excalidraw.md` Client→MCP 左→右与右→左斜穿；图内大量英文。排查：`assignParallelGaps` 只管同端点对；英文来自委派样例 + 约定偏软。
+
+**已落地**：
+
+| 步 | 内容 | 状态 |
+|----|------|------|
+| **A** | 架构模板「跨层同列」硬约束；`.cursor/rules/diagram-language-zh.mdc` + Skill/Subagent | ✅ |
+| **重导出** | 同列 + 中文覆盖 `mcp-architecture.excalidraw.md` | ✅ 待 Obsidian 目视 |
+| **B** | `scene-checklist` → `arrows_cross_layer` 警告（不改线） | ✅ 单测通过 |
+
+**不做**：通用线段相交求解 / 正交自动绕线 / MCP locale 参数。
+
+### P8 流程图同族描边（2026-08-14，预设✅ / 重导⏳）
+
+- `flowchart` 预设：填色仍用 clean-tech 语义色；**节点/分支描边统一 `#495057`**；扁长菱形保留；模板与单测已对齐；`npm test` 91 绿、已 build。
+- 覆盖导出 `mcp-workflow-guide.excalidraw.md`：需**新开 Agent 会话**（本会话 MCP Not connected）按同族描边 hex 重导后目视。
 
 ### 随后（未开工）
 
 | Phase | 内容 |
 |-------|------|
-| **P8b** | 第二张真图（非自举主题，如插件架构），巩固 MCP 闭环 |
-| **Q** | 脚本债：`export-*` 归档；smoke/soak 迁 `scripts/qa/` 或归档并注明仅 CI；skills 去掉误导 canvas 叙事。先归档再提质 |
+| **Q（当前 agent 目标）** | 脚本债：`export-*` 归档；smoke/soak 迁 `scripts/qa/` 或归档并注明仅 CI；skills 去掉误导 canvas 叙事。先归档再提质。任务书：根 [`goal.md`](goal.md) |
+| **P8b** | 第二张真图 — 时序/架构已有一版；人目视后勾选或补一刀 |
 | **A** | 包装：P8 定稿截图、GitHub Release/描述、选中桥路径可配置（去硬编码 vault） |
 | **C** | 分发：npm、Cursor 目录/Smithery、英文 README（可选） |
 

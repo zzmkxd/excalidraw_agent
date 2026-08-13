@@ -18,7 +18,9 @@ AI 硬约束见 [CLAUDE.md](CLAUDE.md) 与 [.cursor/rules/excalidraw-mcp.mdc](.c
 |------|------|
 | [DOCS_BUILD_RUN.md](DOCS_BUILD_RUN.md) | 安装、构建、暂存调试、环境变量、MCP 排障 |
 | [DOCS_ISSUES.md](DOCS_ISSUES.md) | Bug / 待办 / Phase（唯一待办源） |
+| [goal.md](goal.md) | 当前可交给执行 agent 的目标书（Phase Q） |
 | [CLAUDE.md](CLAUDE.md) | AI 红线与合法路径 |
+| [`archive/`](archive/) | 历史调研与交接快照（**非现役待办**） |
 
 ## 目录速览
 

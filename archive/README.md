@@ -2,10 +2,11 @@
 
 本目录存放调研期与早期实施记录，**不要当作当前待办或运行手册**。
 
-| 子目录 | 内容 |
+| 子目录 / 文件 | 内容 |
 |--------|------|
 | [implementation/](implementation/) | Phase 1–4 实施笔记与早期 CHANGELOG（已停更） |
 | [notes-excalidraw-ai-plan/](notes-excalidraw-ai-plan/) | 2026-05 选型调研与过期 backlog |
+| [handoff-2026-08-14-excalidraw-mcp.md](handoff-2026-08-14-excalidraw-mcp.md) | 2026-08-14 会话交接快照（已过期；待办看 DOCS_ISSUES） |
 
 ## 现役文档（请读这些）
 

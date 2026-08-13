@@ -1,0 +1,13 @@
+---
+description: MCP 出图委派 excalidraw-mcp-drawer 子 agent
+alwaysApply: true
+---
+
+# 出图走 Subagent
+
+用户要求画图、重画、改图或 `export_to_obsidian` 时：
+
+1. **优先委派**项目子 agent `.cursor/agents/excalidraw-mcp-drawer.md`（Task / 显式调用均可），把 MCP 多步出图放到隔离上下文，避免主会话被 tool 噪声占满。
+2. 委派 prompt 必须写明：合法 MCP 链路、图类型对应 preset、**图内文案简体中文**、导出到暂存目录；禁止 `scripts/export-*` 代画。
+3. 主会话只做：确认需求、验收反馈、改规则/源码；不要在主线程里长跑完整 batch/bind/export，除非子 agent 不可用。
+4. 子 agent 不可用或 MCP 未连接时：主会话可短链路补救，或按 `DOCS_BUILD_RUN` 排障；仍禁止脚本凑合出图。
