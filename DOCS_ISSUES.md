@@ -72,6 +72,14 @@ cd vendors/mcp_excalidraw && npm run soak:vault    # 仓库语义压测
 - 对外仓库：[zzmkxd/excalidraw-mcp-obsidian](https://github.com/zzmkxd/excalidraw-mcp-obsidian)（`v0.1.0`）
 - 子模块 `origin` → 上述仓库；`upstream` → `yctimlin/mcp_excalidraw`
 
+### 路线图（2026-08-14）
+
+```
+P8 MCP 真用 → P8b 第二张真图 → Q 脚本归档提质 → A 包装 → C 分发
+```
+
+原则：出图只走 MCP；脚本先不动，要动则「先归档再提质」；有观感证据再改 checklist/模板。偏 B（真用），A/C 不抢主线。
+
 ### 下一优先 — P8 真用验证（当前）
 
 **主题**：「本 MCP 工作流说明图」  
@@ -86,15 +94,24 @@ cd vendors/mcp_excalidraw && npm run soak:vault    # 仓库语义压测
 4. 不满意：`describe_scene` + `update_element`，或 EA「AI Edit Selected」→ `get_selection`
 5. 有乱色/漏结构证据 → 再扩 checklist / 模板；无证据不改
 
+**完成标准**：认可可当教学/README 示意，或明确还差什么。
+
+### 随后（未开工）
+
+| Phase | 内容 |
+|-------|------|
+| **P8b** | 第二张真图（非自举主题，如插件架构），巩固 MCP 闭环 |
+| **Q** | 脚本债：`export-*` 归档；smoke/soak 迁 `scripts/qa/` 或归档并注明仅 CI；skills 去掉误导 canvas 叙事。先归档再提质 |
+| **A** | 包装：P8 定稿截图、GitHub Release/描述、选中桥路径可配置（去硬编码 vault） |
+| **C** | 分发：npm、Cursor 目录/Smithery、英文 README（可选） |
+
 ### 文档卫生 — ✅（2026-08-14，仅文档）
 
 - 根 `CLAUDE.md` / `README` / `.cursor/rules/excalidraw-mcp.mdc`：写明 MCP 唯一出图路径
 - `DOCS_BUILD_RUN`：脚本降级为回归；增加 MCP 排障
 - **脚本文件未动**；若日后整改：先归档，再提高质量，勿直接当产品路径迭代
 
-**暂缓**（A/C 轨）：README 截图、路径 env 通用化、npm、脚本归档/提质 — 等 P8 MCP 真用一轮后再做。
-
-**搁置**：checklist 色板并集（无证据）、P6 / Mermaid / 截图 MCP。
+**搁置**：checklist 色板并集（无证据）、P6 / Mermaid / 截图 MCP / canvas·REST·WS。
 
 隐藏的废 tool（仍可误调得错误文案）：`create_from_mermaid`、`export_to_image`、`get_canvas_screenshot`、`set_viewport`。配色：`apply_style_preset` → `lookup_style_tokens` → `batch_create`。选中：`get_selection` 读暂存 `.ai-selection.json`。
 
