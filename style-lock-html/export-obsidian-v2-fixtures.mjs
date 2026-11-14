@@ -276,7 +276,6 @@ function exportLegend() {
 
   applyChrome({
     title: 'Quiet Spec · 图例（色板 / 元素 / 线型）',
-    note: '字色用 ink，不用描边色；节点圆角≈6；连线正交。验证集与 style-lock-html/v2 对齐。',
   });
   return exportScene('00-图例-令牌线型.excalidraw.md', ['excalidraw', 'v2', 'legend']);
 }
@@ -288,11 +287,9 @@ function exportFixture(entry) {
   batchCreateElementsLocal(shapes);
   if (fx.phase2_arrows?.length) bindArrows(fx.phase2_arrows);
 
-  const chrome = fx.chrome || {
-    title: fx.title || entry.file,
-    note: fx.notes || `模板 ${entry.template} · fixture ${fx.id}`,
-  };
-  applyChrome(chrome);
+  // Outer frame = title only. Element legends (外部/处理/…) live in phase1, not chrome.note.
+  const chrome = fx.chrome || { title: fx.title || entry.file };
+  applyChrome({ title: chrome.title, padding: chrome.padding, titleBand: chrome.titleBand });
 
   return {
     ...exportScene(`${entry.file}.excalidraw.md`, ['excalidraw', 'v2', 'fixture', fx.id || entry.template]),
