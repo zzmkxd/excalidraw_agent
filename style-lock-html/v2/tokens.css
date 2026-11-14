@@ -1,0 +1,67 @@
+/* Quiet Spec v2 — Hybrid Light
+   Skeleton: IBM (cool blue-gray, grid, density)
+   Skin: Stripe Quiet (warm-white page, soft shadow, 4–8px, light weight)
+   Rule: white/pale fills; shallow strokes; only highlight (+ error branch) may read “solid”. */
+:root {
+  /* Surfaces */
+  --qs-canvas: #ffffff;
+  --qs-page: #f6f7f9;              /* cool IBM page, not warm cream */
+  --qs-ink: #1d2430;
+  --qs-ink-soft: #5b6570;
+  --qs-mute: #8b939c;
+  --qs-line: #d0d5db;
+  --qs-line-strong: #1d2430;
+
+  /* Atmosphere — low-sat violet mist (page only, never node stroke) */
+  --qs-violet: #7a738c;
+  --qs-violet-soft: #f1eef5;
+  --qs-violet-mist: rgba(122, 115, 140, 0.05);
+
+  /* node · primary — cool blue-gray, shallow (not mid-sat navy) */
+  --qs-primary: #94a3b8;
+  --qs-primary-soft: #ffffff;
+
+  /* node · highlight — sole mid accent (quiet teal-blue) */
+  --qs-teal: #5b9f9a;
+  --qs-teal-soft: #eaf6f4;
+
+  /* node · data */
+  --qs-data: #8fa0b3;
+  --qs-data-soft: #f2f5f8;
+
+  /* node · decision */
+  --qs-decision: #6fae8e;
+  --qs-decision-soft: #f0f5f2;
+
+  /* node · start */
+  --qs-start: #9aa1a6;
+  --qs-start-soft: #f5f6f7;
+
+  /* node · error — soft; only reject/error branch */
+  --qs-danger: #d08080;
+  --qs-danger-soft: #fbf2f2;
+
+  /* legacy aliases */
+  --qs-sand: var(--qs-decision-soft);
+  --qs-sand-stroke: var(--qs-decision);
+  --qs-ok: var(--qs-start);
+  --qs-ok-soft: var(--qs-start-soft);
+
+  /* zone / surface — hairline, pale */
+  --qs-zone: #f8f8f6;
+  --qs-zone-stroke: #e4e6ea;
+  --qs-zone-active: #f4f7fa;
+  --qs-zone-active-stroke: #d5dce3;
+
+  /* Geometry */
+  --qs-radius: 6px;
+  --qs-radius-sm: 4px;
+  --qs-radius-lg: 8px;
+  --qs-stroke: 1.15;
+  --qs-grid: 8px;
+
+  /* Type */
+  --qs-font-diagram: "IBM Plex Sans", "Segoe UI", sans-serif;
+  --qs-font-brand: "Syne", "IBM Plex Sans", sans-serif;
+  --qs-shadow: 0 12px 36px rgba(29, 36, 48, 0.05), 0 1px 3px rgba(29, 36, 48, 0.04);
+}

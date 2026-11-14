@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>入库数据流 · Quiet Spec</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../tokens.css" />
+  <link rel="stylesheet" href="../layout.css" />
+</head>
+<body data-qs-page="data-flow-diagram" data-qs-root="..">
+  <header class="hero compact">
+    <div class="wrap">
+      <p class="brand">excalidraw-ai</p>
+      <h1>入库数据流</h1>
+      <p class="lead">模板 slug：<code>data-flow-diagram</code> · 右侧分叉贴边</p>
+      <div class="cta-row">
+        <a class="cta ghost" href="../index.html">← 目录</a>
+        <a class="cta ghost" href="../DIAGRAM-RULES.md">自检规则</a>
+      </div>
+    </div>
+  </header>
+  <nav class="rail" data-qs-rail></nav>
+  <main>
+    <section class="block wrap diagram-page">
+      <header>
+        <p class="eyebrow">data-flow-diagram</p>
+        <h2>入库数据流</h2>
+        <p>装载出口先到竖脊再分上下库；箭头落在存储左缘中点。</p>
+      </header>
+      <div class="stage">
+        <svg viewBox="0 0 980 360" width="940" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans, Segoe UI, sans-serif">
+          <defs>
+            <marker id="d-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/></marker>
+            <marker id="d-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8FA0B3"/></marker>
+            <marker id="d-u" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8B939C"/></marker>
+          </defs>
+          <text x="490" y="24" text-anchor="middle" font-size="14" font-weight="500" fill="#1D2430">数据采集入库</text>
+
+          <rect x="32" y="72" width="112" height="48" rx="6" fill="#F8F8F6" stroke="#9AA1A6" stroke-width="1.15"/>
+          <text x="88" y="101" text-anchor="middle" font-size="13" fill="#1D2430">业务源</text>
+          <rect x="32" y="160" width="112" height="48" rx="6" fill="#F8F8F6" stroke="#9AA1A6" stroke-width="1.15"/>
+          <text x="88" y="189" text-anchor="middle" font-size="13" fill="#1D2430">监控源</text>
+
+          <ellipse cx="272" cy="140" rx="64" ry="32" fill="#fff" stroke="#94A3B8" stroke-width="1.15"/>
+          <text x="272" y="144" text-anchor="middle" font-size="13" fill="#1D2430">校验清洗</text>
+          <ellipse cx="456" cy="140" rx="64" ry="32" fill="#fff" stroke="#94A3B8" stroke-width="1.15"/>
+          <text x="456" y="144" text-anchor="middle" font-size="13" fill="#1D2430">质量门禁</text>
+          <ellipse cx="640" cy="140" rx="64" ry="32" fill="#fff" stroke="#94A3B8" stroke-width="1.15"/>
+          <text x="640" y="144" text-anchor="middle" font-size="13" fill="#1D2430">转换装载</text>
+
+          <!-- stores: mid y = 96 / 184 · left edge 776 -->
+          <rect x="776" y="72" width="144" height="48" rx="6" fill="#F2F5F8" stroke="#8FA0B3" stroke-width="1.15"/>
+          <text x="848" y="101" text-anchor="middle" font-size="13" fill="#1D2430">数据仓库</text>
+          <rect x="776" y="160" width="144" height="48" rx="6" fill="#F2F5F8" stroke="#8FA0B3" stroke-width="1.15"/>
+          <text x="848" y="189" text-anchor="middle" font-size="13" fill="#1D2430">归档库</text>
+
+          <!-- sources merge into 校验 -->
+          <path d="M144 96 H176 V140 H208" fill="none" stroke="#94A3B8" stroke-width="1.15" marker-end="url(#d-p)"/>
+          <path d="M144 184 H176 V140" fill="none" stroke="#94A3B8" stroke-width="1.15"/>
+          <text x="152" y="120" font-size="11" fill="#5B6570">原始事件</text>
+          <text x="148" y="176" font-size="11" fill="#5B6570">指标</text>
+
+          <path d="M336 140 H392" fill="none" stroke="#94A3B8" stroke-width="1.15" marker-end="url(#d-p)"/>
+          <text x="352" y="128" font-size="11" fill="#5B6570">净数据</text>
+          <path d="M520 140 H576" fill="none" stroke="#94A3B8" stroke-width="1.15" marker-end="url(#d-p)"/>
+          <text x="536" y="128" font-size="11" fill="#5B6570">合格集</text>
+
+          <!-- 装载右缘704 → 竖脊720 → 上96进仓库 / 下184进归档 -->
+          <path d="M704 140 H720 V96 H776" fill="none" stroke="#8FA0B3" stroke-width="1.15" stroke-dasharray="2 3" marker-end="url(#d-d)"/>
+          <text x="728" y="88" font-size="11" fill="#5B6570">写入</text>
+          <path d="M720 140 V184 H776" fill="none" stroke="#8FA0B3" stroke-width="1.15" stroke-dasharray="2 3" marker-end="url(#d-d)"/>
+          <text x="728" y="176" font-size="11" fill="#5B6570">归档</text>
+
+          <path d="M456 172 V232 H272 V172" fill="none" stroke="#8B939C" stroke-width="1.15" stroke-dasharray="5 4" marker-end="url(#d-u)"/>
+          <text x="340" y="248" font-size="11" fill="#5B6570">不合格回洗</text>
+
+          <rect x="32" y="300" width="28" height="20" rx="3" fill="#F8F8F6" stroke="#9AA1A6" stroke-width="1"/>
+          <text x="68" y="314" font-size="11" fill="#5B6570">外部</text>
+          <ellipse cx="152" cy="310" rx="18" ry="10" fill="#fff" stroke="#94A3B8" stroke-width="1"/>
+          <text x="180" y="314" font-size="11" fill="#5B6570">处理</text>
+          <rect x="240" y="300" width="36" height="20" rx="3" fill="#F2F5F8" stroke="#8FA0B3" stroke-width="1"/>
+          <text x="284" y="314" font-size="11" fill="#5B6570">存储</text>
+          <line x1="352" y1="310" x2="400" y2="310" stroke="#8FA0B3" stroke-width="1.15" stroke-dasharray="2 3"/>
+          <text x="408" y="314" font-size="11" fill="#5B6570">数据流</text>
+          <line x1="480" y1="310" x2="528" y2="310" stroke="#8B939C" stroke-width="1.15" stroke-dasharray="5 4"/>
+          <text x="536" y="314" font-size="11" fill="#5B6570">反馈</text>
+        </svg>
+      </div>
+      <p class="note">右侧：共用竖脊再分叉；箭头落在两库左缘中点（y=96 / 184）</p>
+      <nav class="pager" data-qs-pager></nav>
+    </section>
+  </main>
+  <footer class="foot">
+    <div class="wrap">改图：<code>diagrams/data-flow-diagram.html</code> · <a href="../index.html">目录</a></div>
+  </footer>
+  <script src="../nav.js"></script>
+</body>
+</html>

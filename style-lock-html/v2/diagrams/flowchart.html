@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>审批流程 · Quiet Spec</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../tokens.css" />
+  <link rel="stylesheet" href="../layout.css" />
+</head>
+<body data-qs-page="flowchart" data-qs-root="..">
+  <header class="hero compact">
+    <div class="wrap">
+      <p class="brand">excalidraw-ai</p>
+      <h1>审批流程</h1>
+      <p class="lead">模板 slug：<code>flowchart</code> · 主列垂直 · 驳回右列同高对齐</p>
+      <div class="cta-row">
+        <a class="cta ghost" href="../index.html">← 目录</a>
+        <a class="cta ghost" href="../DIAGRAM-RULES.md">自检规则</a>
+      </div>
+    </div>
+  </header>
+  <nav class="rail" data-qs-rail></nav>
+  <main>
+    <section class="block wrap diagram-page">
+      <header>
+        <p class="eyebrow">flowchart</p>
+        <h2>审批流程</h2>
+        <p>双级审批仍保留；所有「否」汇入同一右列，无绕线。</p>
+      </header>
+      <div class="stage">
+        <svg viewBox="0 0 640 760" width="600" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans, Segoe UI, sans-serif">
+          <defs>
+            <marker id="f-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/></marker>
+            <marker id="f-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#D08080"/></marker>
+          </defs>
+          <text x="240" y="28" text-anchor="middle" font-size="14" font-weight="500" fill="#1D2430">请假审批</text>
+
+          <!-- main col cx=240 · gap=40 -->
+          <rect x="150" y="48" width="180" height="48" rx="24" fill="#F5F6F7" stroke="#9AA1A6" stroke-width="1.15"/>
+          <text x="240" y="77" text-anchor="middle" font-size="13" fill="#1D2430">开始 · 提交</text>
+          <path d="M240 96 V136" fill="none" stroke="#94A3B8" stroke-width="1.15" marker-end="url(#f-ink)"/>
+
+          <rect x="140" y="136" width="200" height="48" rx="6" fill="#fff" stroke="#94A3B8" stroke-width="1.15"/>
+          <text x="240" y="165" text-anchor="middle" font-size="13" fill="#1D2430">填写请假单</text>
+          <path d="M240 184 V224" fill="none" stroke="#94A3B8" stroke-width="1.15" marker-end="url(#f-ink)"/>
+
+          <rect x="140" y="224" width="200" height="48" rx="6" fill="#fff" stroke="#94A3B8" stroke-width="1.15"/>
+          <text x="240" y="253" text-anchor="middle" font-size="13" fill="#1D2430">校验假期余额</text>
+          <path d="M240 272 V312" fill="none" stroke="#94A3B8" stroke-width="1.15" marker-end="url(#f-ink)"/>
+
+          <polygon points="240,312 340,348 240,384 140,348" fill="#F0F5F2" stroke="#6FAE8E" stroke-width="1.15"/>
+          <text x="240" y="352" text-anchor="middle" font-size="13" fill="#1D2430">主管批准？</text>
+          <path d="M240 384 V424" fill="none" stroke="#94A3B8" stroke-width="1.15" marker-end="url(#f-ink)"/>
+          <text x="252" y="408" font-size="11" fill="#5B6570">是</text>
+
+          <polygon points="240,424 340,460 240,496 140,460" fill="#F0F5F2" stroke="#6FAE8E" stroke-width="1.15"/>
+          <text x="240" y="464" text-anchor="middle" font-size="13" fill="#1D2430">人事复核？</text>
+          <path d="M240 496 V536" fill="none" stroke="#94A3B8" stroke-width="1.15" marker-end="url(#f-ink)"/>
+          <text x="252" y="520" font-size="11" fill="#5B6570">是</text>
+
+          <rect x="140" y="536" width="200" height="48" rx="6" fill="#fff" stroke="#94A3B8" stroke-width="1.15"/>
+          <text x="240" y="565" text-anchor="middle" font-size="13" fill="#1D2430">写入假勤系统</text>
+          <path d="M240 584 V624" fill="none" stroke="#94A3B8" stroke-width="1.15" marker-end="url(#f-ink)"/>
+
+          <rect x="140" y="624" width="200" height="48" rx="6" fill="#fff" stroke="#94A3B8" stroke-width="1.15"/>
+          <text x="240" y="653" text-anchor="middle" font-size="13" fill="#1D2430">通知申请人</text>
+          <path d="M240 672 V712" fill="none" stroke="#94A3B8" stroke-width="1.15" marker-end="url(#f-ink)"/>
+
+          <rect x="150" y="712" width="180" height="48" rx="24" fill="#F2F5F8" stroke="#8FA0B3" stroke-width="1.15"/>
+          <text x="240" y="741" text-anchor="middle" font-size="13" fill="#1D2430">结束 · 已批准</text>
+
+          <!-- right col cx=500 · 驳回对齐「写入」· 结束对齐「已批准」 -->
+          <path d="M340 348 H500" fill="none" stroke="#D08080" stroke-width="1.15"/>
+          <text x="400" y="340" font-size="11" fill="#5B6570">否</text>
+          <path d="M340 460 H500" fill="none" stroke="#D08080" stroke-width="1.15"/>
+          <text x="400" y="452" font-size="11" fill="#5B6570">否</text>
+          <path d="M500 348 V536" fill="none" stroke="#D08080" stroke-width="1.15" marker-end="url(#f-bad)"/>
+
+          <rect x="400" y="536" width="200" height="48" rx="6" fill="#FBF2F2" stroke="#D08080" stroke-width="1.15"/>
+          <text x="500" y="565" text-anchor="middle" font-size="13" fill="#1D2430">驳回并通知</text>
+          <path d="M500 584 V712" fill="none" stroke="#D08080" stroke-width="1.15" stroke-dasharray="5 4" marker-end="url(#f-bad)"/>
+          <rect x="410" y="712" width="180" height="48" rx="24" fill="#FBF2F2" stroke="#D08080" stroke-width="1.15"/>
+          <text x="500" y="741" text-anchor="middle" font-size="13" fill="#1D2430">结束 · 驳回</text>
+        </svg>
+      </div>
+      <p class="note">排版：主列单轴 · 双否汇入同一竖脊 · 右列与左列同基线</p>
+      <nav class="pager" data-qs-pager></nav>
+    </section>
+  </main>
+  <footer class="foot">
+    <div class="wrap">改图：<code>diagrams/flowchart.html</code> · <a href="../index.html">目录</a></div>
+  </footer>
+  <script src="../nav.js"></script>
+</body>
+</html>

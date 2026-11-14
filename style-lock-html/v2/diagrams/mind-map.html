@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>产品导图 · Quiet Spec</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../tokens.css" />
+  <link rel="stylesheet" href="../layout.css" />
+</head>
+<body data-qs-page="mind-map" data-qs-root="..">
+  <header class="hero compact">
+    <div class="wrap">
+      <p class="brand">excalidraw-ai</p>
+      <h1>产品导图</h1>
+      <p class="lead">模板 slug：<code>mind-map</code> · 顶底出线 · 主支近中心</p>
+      <div class="cta-row">
+        <a class="cta ghost" href="../index.html">← 目录</a>
+        <a class="cta ghost" href="../DIAGRAM-RULES.md">自检规则</a>
+      </div>
+    </div>
+  </header>
+  <nav class="rail" data-qs-rail></nav>
+  <main>
+    <section class="block wrap diagram-page">
+      <header>
+        <p class="eyebrow">mind-map</p>
+        <h2>产品导图</h2>
+        <p>中心顶/底出独立肘线到主支；叶子外扇；勿用左右竖脊反括号。</p>
+      </header>
+      <div class="stage">
+        <!--
+          center (460,260) box 380–540 × 236–284
+          hubs 近中心：L 右缘356 / R 左缘564；上 y=128 / 下 y=368
+          中心→主支：从顶/底边出独立肘线（禁止左右竖脊反括号）
+          leaves 外推：x=32 / 776；叶距 48
+        -->
+        <svg viewBox="0 0 920 560" width="100%" style="max-width:880px" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans, Segoe UI, sans-serif">
+          <text x="460" y="28" text-anchor="middle" font-size="14" font-weight="500" fill="#1D2430">产品规划</text>
+
+          <rect x="380" y="236" width="160" height="48" rx="8" fill="#fff" stroke="#94A3B8" stroke-width="1.35"/>
+          <text x="460" y="265" text-anchor="middle" font-size="13" font-weight="500" fill="#1D2430">作图平台</text>
+
+          <!-- LEFT upper：中心顶边 → 上 → 左进 hub 右缘 -->
+          <rect x="228" y="128" width="128" height="40" rx="6" fill="#F2F5F8" stroke="#8FA0B3" stroke-width="1.15"/>
+          <text x="292" y="153" text-anchor="middle" font-size="13" fill="#1D2430">模板定式</text>
+          <rect x="32" y="72" width="112" height="36" rx="6" fill="#fff" stroke="#94A3B8" stroke-width="1.15"/>
+          <text x="88" y="95" text-anchor="middle" font-size="12" fill="#1D2430">架构图</text>
+          <rect x="32" y="156" width="112" height="36" rx="6" fill="#fff" stroke="#94A3B8" stroke-width="1.15"/>
+          <text x="88" y="179" text-anchor="middle" font-size="12" fill="#1D2430">流程图</text>
+          <path d="M420 236 V148 H356" fill="none" stroke="#94A3B8" stroke-width="1.15"/>
+          <path d="M228 148 H180 V90 H144" fill="none" stroke="#94A3B8" stroke-width="1.15"/>
+          <path d="M180 148 V174 H144" fill="none" stroke="#94A3B8" stroke-width="1.15"/>
+
+          <!-- LEFT lower：中心底边 → 下 → 左进 hub -->
+          <rect x="228" y="368" width="128" height="40" rx="6" fill="#F0F5F2" stroke="#6FAE8E" stroke-width="1.15"/>
+          <text x="292" y="393" text-anchor="middle" font-size="13" fill="#1D2430">协议工具</text>
+          <rect x="32" y="336" width="112" height="36" rx="6" fill="#fff" stroke="#94A3B8" stroke-width="1.15"/>
+          <text x="88" y="359" text-anchor="middle" font-size="12" fill="#1D2430">批量创建</text>
+          <rect x="32" y="420" width="112" height="36" rx="6" fill="#fff" stroke="#94A3B8" stroke-width="1.15"/>
+          <text x="88" y="443" text-anchor="middle" font-size="12" fill="#1D2430">绑定箭头</text>
+          <path d="M420 284 V388 H356" fill="none" stroke="#94A3B8" stroke-width="1.15"/>
+          <path d="M228 388 H180 V354 H144" fill="none" stroke="#94A3B8" stroke-width="1.15"/>
+          <path d="M180 388 V438 H144" fill="none" stroke="#94A3B8" stroke-width="1.15"/>
+
+          <!-- RIGHT upper -->
+          <rect x="564" y="128" width="128" height="40" rx="6" fill="#EAF6F4" stroke="#5B9F9A" stroke-width="1.15"/>
+          <text x="628" y="153" text-anchor="middle" font-size="13" fill="#1D2430">风格令牌</text>
+          <rect x="776" y="72" width="112" height="36" rx="6" fill="#fff" stroke="#94A3B8" stroke-width="1.15"/>
+          <text x="832" y="95" text-anchor="middle" font-size="12" fill="#1D2430">色板</text>
+          <rect x="776" y="156" width="112" height="36" rx="6" fill="#fff" stroke="#94A3B8" stroke-width="1.15"/>
+          <text x="832" y="179" text-anchor="middle" font-size="12" fill="#1D2430">线权</text>
+          <path d="M500 236 V148 H564" fill="none" stroke="#94A3B8" stroke-width="1.15"/>
+          <path d="M692 148 H740 V90 H776" fill="none" stroke="#94A3B8" stroke-width="1.15"/>
+          <path d="M740 148 V174 H776" fill="none" stroke="#94A3B8" stroke-width="1.15"/>
+
+          <!-- RIGHT lower -->
+          <rect x="564" y="368" width="128" height="40" rx="6" fill="#F5F6F7" stroke="#9AA1A6" stroke-width="1.15"/>
+          <text x="628" y="393" text-anchor="middle" font-size="13" fill="#1D2430">导出验收</text>
+          <rect x="776" y="336" width="112" height="36" rx="6" fill="#fff" stroke="#94A3B8" stroke-width="1.15"/>
+          <text x="832" y="359" text-anchor="middle" font-size="12" fill="#1D2430">笔记库</text>
+          <rect x="776" y="420" width="112" height="36" rx="6" fill="#fff" stroke="#94A3B8" stroke-width="1.15"/>
+          <text x="832" y="443" text-anchor="middle" font-size="12" fill="#1D2430">门禁</text>
+          <path d="M500 284 V388 H564" fill="none" stroke="#94A3B8" stroke-width="1.15"/>
+          <path d="M692 388 H740 V354 H776" fill="none" stroke="#94A3B8" stroke-width="1.15"/>
+          <path d="M740 388 V438 H776" fill="none" stroke="#94A3B8" stroke-width="1.15"/>
+        </svg>
+      </div>
+      <p class="note">中心顶/底出线到主支；主支外扇叶子；叶距 48</p>
+      <nav class="pager" data-qs-pager></nav>
+    </section>
+  </main>
+  <footer class="foot">
+    <div class="wrap">改图：<code>diagrams/mind-map.html</code> · <a href="../index.html">目录</a></div>
+  </footer>
+  <script src="../nav.js"></script>
+</body>
+</html>

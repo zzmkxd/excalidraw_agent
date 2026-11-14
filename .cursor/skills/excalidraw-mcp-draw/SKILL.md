@@ -10,7 +10,10 @@ description: >-
 
 # Excalidraw MCP 出图
 
-本仓库产品出图路径。权威细则见根目录 `CLAUDE.md`、`.cursor/rules/excalidraw-mcp.mdc`。
+本仓库产品出图路径。权威细则见根目录 `CLAUDE.md`、`.cursor/rules/excalidraw-mcp.mdc`。  
+视觉真源：`style-lock-html/v2/diagrams/*.html`（Quiet Spec · Hybrid Light；自检 `v2/DIAGRAM-RULES.md`；Gate `v2/gate.ps1`）。  
+回流固化：`vendors/mcp_excalidraw/src/templates/`（MD 配方）+ `presets/` + `fixtures/`（样图元素 JSON）。改视觉先 HTML，再回流 MCP。  
+MCP 选型/剧本：`read_diagram_guide(template="template-catalog")` · `draw-playbook`。
 
 ## 禁止
 

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>分层架构 · Quiet Spec</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../tokens.css" />
+  <link rel="stylesheet" href="../layout.css" />
+</head>
+<body data-qs-page="architecture-diagram" data-qs-root="..">
+  <header class="hero compact">
+    <div class="wrap">
+      <p class="brand">excalidraw-ai</p>
+      <h1>分层架构</h1>
+      <p class="lead">信息密度试看 · 多端接入 · 三服务 · 三存储</p>
+      <div class="cta-row">
+        <a class="cta ghost" href="../index.html">← 目录</a>
+        <a class="cta ghost" href="../DIAGRAM-RULES.md">自检规则</a>
+      </div>
+    </div>
+  </header>
+  <nav class="rail" data-qs-rail></nav>
+  <main>
+    <section class="block wrap diagram-page">
+      <header>
+        <p class="eyebrow">architecture-diagram</p>
+        <h2>分层架构</h2>
+        <p>接入 / 应用 / 数据三层；节点与连线约 2×。</p>
+      </header>
+      <div class="stage">
+
+        <svg viewBox="0 0 780 560" width="740" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans, Segoe UI, sans-serif">
+          <defs>
+            <marker id="m-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/></marker>
+            <marker id="m-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8FA0B3"/></marker>
+            <marker id="m-u" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8B939C"/></marker>
+          </defs>
+          <text x="390" y="24" text-anchor="middle" font-size="14" font-weight="500" fill="#1D2430">系统架构 · 三层（加密度）</text>
+
+          <rect x="40" y="40" width="700" height="112" rx="6" fill="#F8F8F6" stroke="#E4E6EA" stroke-width="1"/>
+          <text x="56" y="58" font-size="10" font-weight="500" fill="#8B939C">接入层</text>
+          <rect x="120" y="72" width="160" height="48" rx="24" fill="#fff" stroke="#94A3B8" stroke-width="1.15"/>
+          <text x="200" y="101" text-anchor="middle" font-size="13" fill="#1D2430">网页端</text>
+          <rect x="320" y="72" width="160" height="48" rx="24" fill="#fff" stroke="#94A3B8" stroke-width="1.15"/>
+          <text x="400" y="101" text-anchor="middle" font-size="13" fill="#1D2430">移动端</text>
+          <rect x="520" y="72" width="160" height="48" rx="24" fill="#fff" stroke="#94A3B8" stroke-width="1.15"/>
+          <text x="600" y="101" text-anchor="middle" font-size="13" fill="#1D2430">开放接口</text>
+
+          <rect x="40" y="168" width="700" height="160" rx="6" fill="#F4F7FA" stroke="#D5DCE3" stroke-width="1"/>
+          <text x="56" y="186" font-size="10" font-weight="500" fill="#8B939C">应用层</text>
+          <rect x="80" y="216" width="160" height="48" rx="6" fill="#fff" stroke="#94A3B8" stroke-width="1.15"/>
+          <text x="160" y="245" text-anchor="middle" font-size="13" fill="#1D2430">接口网关</text>
+          <rect x="280" y="216" width="160" height="48" rx="6" fill="#EAF6F4" stroke="#5B9F9A" stroke-width="1.15"/>
+          <text x="360" y="245" text-anchor="middle" font-size="13" fill="#1D2430">业务服务</text>
+          <rect x="480" y="216" width="160" height="48" rx="6" fill="#fff" stroke="#94A3B8" stroke-width="1.15"/>
+          <text x="560" y="245" text-anchor="middle" font-size="13" fill="#1D2430">认证服务</text>
+          <rect x="280" y="280" width="160" height="32" rx="6" fill="#fff" stroke="#94A3B8" stroke-width="1.15"/>
+          <text x="360" y="301" text-anchor="middle" font-size="12" fill="#1D2430">消息队列</text>
+
+          <rect x="40" y="348" width="700" height="160" rx="6" fill="#F8F8F6" stroke="#E4E6EA" stroke-width="1"/>
+          <text x="56" y="366" font-size="10" font-weight="500" fill="#8B939C">数据层</text>
+          <rect x="80" y="400" width="160" height="48" rx="6" fill="#F2F5F8" stroke="#8FA0B3" stroke-width="1.15"/>
+          <text x="160" y="429" text-anchor="middle" font-size="13" fill="#1D2430">主数据库</text>
+          <rect x="280" y="400" width="160" height="48" rx="6" fill="#F2F5F8" stroke="#8FA0B3" stroke-width="1.15"/>
+          <text x="360" y="429" text-anchor="middle" font-size="13" fill="#1D2430">缓存</text>
+          <rect x="480" y="400" width="160" height="48" rx="6" fill="#F2F5F8" stroke="#8FA0B3" stroke-width="1.15"/>
+          <text x="560" y="429" text-anchor="middle" font-size="13" fill="#1D2430">对象存储</text>
+
+          <path d="M200 120 V152 H160 V216" fill="none" stroke="#94A3B8" stroke-width="1.15" marker-end="url(#m-p)"/>
+          <text x="168" y="144" font-size="11" fill="#5B6570">加密传输</text>
+          <path d="M400 120 V152 H160" fill="none" stroke="#94A3B8" stroke-width="1.15"/>
+          <path d="M600 120 V152 H160" fill="none" stroke="#8B939C" stroke-width="1.15" stroke-dasharray="5 4"/>
+          <path d="M240 240 H280" fill="none" stroke="#94A3B8" stroke-width="1.15" marker-end="url(#m-p)"/>
+          <text x="248" y="232" font-size="11" fill="#5B6570">转发</text>
+          <path d="M440 240 H480" fill="none" stroke="#94A3B8" stroke-width="1.15" marker-end="url(#m-p)"/>
+          <text x="448" y="232" font-size="11" fill="#5B6570">鉴权</text>
+          <path d="M360 264 V280" fill="none" stroke="#8B939C" stroke-width="1.15" stroke-dasharray="5 4" marker-end="url(#m-u)"/>
+          <text x="368" y="276" font-size="11" fill="#5B6570">异步</text>
+          <path d="M160 264 V400" fill="none" stroke="#8FA0B3" stroke-width="1.15" stroke-dasharray="2 3" marker-end="url(#m-d)"/>
+          <text x="168" y="340" font-size="11" fill="#5B6570">查询</text>
+          <path d="M360 312 V400" fill="none" stroke="#8FA0B3" stroke-width="1.15" stroke-dasharray="2 3" marker-end="url(#m-d)"/>
+          <text x="368" y="360" font-size="11" fill="#5B6570">读写缓存</text>
+          <path d="M560 264 V400" fill="none" stroke="#8FA0B3" stroke-width="1.15" stroke-dasharray="2 3" marker-end="url(#m-d)"/>
+          <text x="568" y="340" font-size="11" fill="#5B6570">凭证</text>
+          <path d="M440 312 H560 V400" fill="none" stroke="#8B939C" stroke-width="1.15" stroke-dasharray="5 4"/>
+          <text x="480" y="304" font-size="11" fill="#5B6570">附件</text>
+
+          <line x1="56" y1="528" x2="104" y2="528" stroke="#94A3B8" stroke-width="1.15"/>
+          <text x="112" y="532" font-size="11" fill="#5B6570">同步</text>
+          <line x1="168" y1="528" x2="216" y2="528" stroke="#8B939C" stroke-width="1.15" stroke-dasharray="5 4"/>
+          <text x="224" y="532" font-size="11" fill="#5B6570">异步</text>
+          <line x1="280" y1="528" x2="328" y2="528" stroke="#8FA0B3" stroke-width="1.15" stroke-dasharray="2 3"/>
+          <text x="336" y="532" font-size="11" fill="#5B6570">数据</text>
+        </svg>
+
+      </div>
+      <p class="note">密度试看：客户端×2 · 服务×3 · 存储×3</p>
+      <nav class="pager" data-qs-pager></nav>
+    </section>
+  </main>
+  <footer class="foot">
+    <div class="wrap">信息密度试看 · ~1.5–2× · <a href="../index.html">目录</a></div>
+  </footer>
+  <script src="../nav.js"></script>
+</body>
+</html>

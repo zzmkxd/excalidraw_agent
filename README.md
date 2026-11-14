@@ -1,6 +1,6 @@
-# learn_git — Excalidraw MCP 工作区
+# excalidraw_ai — Excalidraw MCP 工作区
 
-本地开发与集成仓库。MCP 源码在子模块 `vendors/mcp_excalidraw/`（对外开源名：[excalidraw-mcp-obsidian](https://github.com/zzmkxd/excalidraw-mcp-obsidian)）。
+本地开发与集成仓库（路径：`E:\Code_zone\excalidraw_ai`；历史名 learn_git）。MCP 源码在 `vendors/mcp_excalidraw/`（对外开源名：[excalidraw-mcp-obsidian](https://github.com/zzmkxd/excalidraw-mcp-obsidian)）。
 
 ## 合法出图路径（唯一）
 
@@ -20,6 +20,9 @@ AI 硬约束见 [CLAUDE.md](CLAUDE.md) 与 [.cursor/rules/excalidraw-mcp.mdc](.c
 | [DOCS_ISSUES.md](DOCS_ISSUES.md) | Bug / 待办 / Phase（唯一待办源） |
 | [goal.md](goal.md) | 当前可交给执行 agent 的目标书（Phase Q） |
 | [CLAUDE.md](CLAUDE.md) | AI 红线与合法路径 |
+| [style-lock-html/](style-lock-html/) | Quiet Spec HTML+SVG 真源（`v2/`；Gate `v2/gate.ps1`） |
+| `vendors/mcp_excalidraw/src/templates/` | MCP guide MD + `fixtures/` + presets（catalog / playbook） |
+| Obsidian `Excalidraw/v2/` | 中文命名 fixture 验证集（`export-obsidian-v2-fixtures.mjs`） |
 | [`archive/`](archive/) | 历史调研与交接快照（**非现役待办**） |
 
 ## 目录速览

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>订单域 ER · Quiet Spec</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../tokens.css" />
+  <link rel="stylesheet" href="../layout.css" />
+</head>
+<body data-qs-page="er-diagram" data-qs-root="..">
+  <header class="hero compact">
+    <div class="wrap">
+      <p class="brand">excalidraw-ai</p>
+      <h1>订单域 ER</h1>
+      <p class="lead">模板 slug：<code>er-diagram</code> · 单行等距 · 只走水平关系线</p>
+      <div class="cta-row">
+        <a class="cta ghost" href="../index.html">← 目录</a>
+        <a class="cta ghost" href="../DIAGRAM-RULES.md">自检规则</a>
+      </div>
+    </div>
+  </header>
+  <nav class="rail" data-qs-rail></nav>
+  <main>
+    <section class="block wrap diagram-page">
+      <header>
+        <p class="eyebrow">er-diagram</p>
+        <h2>订单域 ER</h2>
+        <p>四实体同顶对齐、同宽同高；间隙 80；关系线纯水平；基数坐在空隙中央。</p>
+      </header>
+      <div class="stage">
+        <!--
+          grid: entity W=188 H=268 · gap=80
+          x: 40 · 308 · 576 · 844
+          relation y=168 (through mid of fields)
+        -->
+        <svg viewBox="0 0 1080 360" width="100%" style="max-width:1020px" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans, Segoe UI, sans-serif">
+          <defs>
+            <marker id="e-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/></marker>
+          </defs>
+          <text x="540" y="28" text-anchor="middle" font-size="14" font-weight="500" fill="#1D2430">订单域</text>
+
+          <!-- 用户 x=40 -->
+          <rect x="40" y="56" width="188" height="268" rx="6" fill="#fff" stroke="#94A3B8" stroke-width="1.15"/>
+          <text x="56" y="84" font-size="13" font-weight="500" fill="#1D2430">用户</text>
+          <line x1="56" y1="98" x2="212" y2="98" stroke="#E4E6EA" stroke-width="1"/>
+          <text x="56" y="130" font-size="12" fill="#5B6570">* 编号（主键）</text>
+          <text x="56" y="158" font-size="12" fill="#5B6570">姓名</text>
+          <text x="56" y="186" font-size="12" fill="#5B6570">邮箱</text>
+          <text x="56" y="214" font-size="12" fill="#5B6570">手机号</text>
+          <text x="56" y="242" font-size="12" fill="#5B6570">注册时间</text>
+          <text x="56" y="270" font-size="12" fill="#5B6570">状态</text>
+
+          <!-- 订单 x=308 -->
+          <rect x="308" y="56" width="188" height="268" rx="6" fill="#fff" stroke="#94A3B8" stroke-width="1.15"/>
+          <text x="324" y="84" font-size="13" font-weight="500" fill="#1D2430">订单</text>
+          <line x1="324" y1="98" x2="480" y2="98" stroke="#E4E6EA" stroke-width="1"/>
+          <text x="324" y="130" font-size="12" fill="#5B6570">* 编号（主键）</text>
+          <text x="324" y="158" font-size="12" fill="#5B6570">用户编号（外键）</text>
+          <text x="324" y="186" font-size="12" fill="#5B6570">状态</text>
+          <text x="324" y="214" font-size="12" fill="#5B6570">合计</text>
+          <text x="324" y="242" font-size="12" fill="#5B6570">下单时间</text>
+          <text x="324" y="270" font-size="12" fill="#5B6570">支付渠道</text>
+
+          <!-- 订单项 x=576 -->
+          <rect x="576" y="56" width="188" height="268" rx="6" fill="#EAF6F4" stroke="#5B9F9A" stroke-width="1.15"/>
+          <text x="592" y="84" font-size="13" font-weight="500" fill="#1D2430">订单项</text>
+          <line x1="592" y1="98" x2="748" y2="98" stroke="#C5E0DD" stroke-width="1"/>
+          <text x="592" y="130" font-size="12" fill="#5B6570">* 编号（主键）</text>
+          <text x="592" y="158" font-size="12" fill="#5B6570">订单编号（外键）</text>
+          <text x="592" y="186" font-size="12" fill="#5B6570">商品编号（外键）</text>
+          <text x="592" y="214" font-size="12" fill="#5B6570">货号</text>
+          <text x="592" y="242" font-size="12" fill="#5B6570">数量</text>
+          <text x="592" y="270" font-size="12" fill="#5B6570">单价</text>
+
+          <!-- 商品 x=844 -->
+          <rect x="844" y="56" width="188" height="268" rx="6" fill="#fff" stroke="#94A3B8" stroke-width="1.15"/>
+          <text x="860" y="84" font-size="13" font-weight="500" fill="#1D2430">商品</text>
+          <line x1="860" y1="98" x2="1016" y2="98" stroke="#E4E6EA" stroke-width="1"/>
+          <text x="860" y="130" font-size="12" fill="#5B6570">* 编号（主键）</text>
+          <text x="860" y="158" font-size="12" fill="#5B6570">名称</text>
+          <text x="860" y="186" font-size="12" fill="#5B6570">库存</text>
+          <text x="860" y="214" font-size="12" fill="#5B6570">单价</text>
+          <text x="860" y="242" font-size="12" fill="#5B6570">类目</text>
+          <text x="860" y="270" font-size="12" fill="#5B6570">上架状态</text>
+
+          <!-- 纯水平关系 · 空隙 80 · y=186 -->
+          <line x1="228" y1="186" x2="308" y2="186" stroke="#94A3B8" stroke-width="1.15" marker-end="url(#e-p)"/>
+          <text x="248" y="176" font-size="11" fill="#5B6570">1</text>
+          <text x="284" y="176" font-size="11" fill="#5B6570">N</text>
+
+          <line x1="496" y1="186" x2="576" y2="186" stroke="#94A3B8" stroke-width="1.15" marker-end="url(#e-p)"/>
+          <text x="516" y="176" font-size="11" fill="#5B6570">1</text>
+          <text x="552" y="176" font-size="11" fill="#5B6570">N</text>
+
+          <line x1="764" y1="186" x2="844" y2="186" stroke="#94A3B8" stroke-width="1.15" marker-end="url(#e-p)"/>
+          <text x="784" y="176" font-size="11" fill="#5B6570">N</text>
+          <text x="820" y="176" font-size="11" fill="#5B6570">1</text>
+        </svg>
+      </div>
+      <p class="note">排版：单行四列 · 顶对齐 · 间隙等宽 · 无折线、无斜线</p>
+      <nav class="pager" data-qs-pager></nav>
+    </section>
+  </main>
+  <footer class="foot">
+    <div class="wrap">改图：<code>diagrams/er-diagram.html</code> · <a href="../index.html">目录</a></div>
+  </footer>
+  <script src="../nav.js"></script>
+</body>
+</html>

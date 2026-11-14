@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quiet Spec · excalidraw-ai</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="tokens.css" />
+  <link rel="stylesheet" href="layout.css" />
+</head>
+<body data-qs-page="index" data-qs-root="">
+  <header class="hero">
+    <div class="wrap">
+      <p class="brand">excalidraw-ai</p>
+      <h1>Quiet Spec</h1>
+      <p class="lead">Hybrid Light：主色冷静蓝灰偏 IBM；角色色够用但描边浅一档；唯一实色强调留给 highlight。单图在 <code>diagrams/</code>。</p>
+      <div class="cta-row">
+        <a class="cta" href="#catalog">打开图目录</a>
+        <a class="cta ghost" href="../AESTHETIC.md">读完整分析</a>
+      </div>
+    </div>
+  </header>
+
+  <nav class="rail" data-qs-rail></nav>
+
+  <main>
+    <section class="block wrap" id="principles">
+      <header>
+        <p class="eyebrow">First principles</p>
+        <h2>从高认可作品借规则，不借皮囊</h2>
+        <p>参考 IBM Technical Diagrams、Stripe Docs 图示气质、draw.io 一致性准则。详细出处见 <a href="../AESTHETIC.md">AESTHETIC.md</a>。</p>
+      </header>
+      <div class="principles">
+        <article>
+          <div class="num">01</div>
+          <h3>网格与肘线</h3>
+          <p>8px 节奏；连接正交圆肘。对角线是例外，不是默认。</p>
+        </article>
+        <article>
+          <div class="num">02</div>
+          <h3>线权即层级</h3>
+          <p>主路径略重、次级虚线、数据点线。颜色只辅助，灰度仍可读。</p>
+        </article>
+        <article>
+          <div class="num">03</div>
+          <h3>一强调色</h3>
+          <p>全图一个 highlight 锚点 + 低饱和角色色。禁止彩虹分区。</p>
+        </article>
+        <article>
+          <div class="num">04</div>
+          <h3>字色近墨</h3>
+          <p>节点字一律 ink；角色只表现在描边/淡底。标签 11–12，节点 13。</p>
+        </article>
+        <article>
+          <div class="num">05</div>
+          <h3>分区不抢戏</h3>
+          <p>发丝边 + 极淡底 + 小字区名。节点才是主角。</p>
+        </article>
+        <article>
+          <div class="num">06</div>
+          <h3>留白是结构</h3>
+          <p>组内紧、组间松（约 2×）。空不是浪费，是可读性。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="block wrap" id="tokens">
+      <header>
+        <p class="eyebrow">Palette</p>
+        <h2>Quiet Spec · Hybrid Light</h2>
+        <p>白底 + 浅描边；角色齐备；实色强调仅 highlight（+ error 支路）。令牌：<code>tokens.css</code>。</p>
+      </header>
+      <div class="swatch-row">
+        <div class="swatch"><div class="chip" style="background:#fff;border-bottom-color:#94A3B8"></div><div class="lab">node · primary<code>#94A3B8 / #FFF</code></div></div>
+        <div class="swatch"><div class="chip" style="background:#EAF6F4;border-bottom-color:#5B9F9A"></div><div class="lab">node · highlight<code>#5B9F9A / #EAF6F4</code></div></div>
+        <div class="swatch"><div class="chip" style="background:#F2F5F8;border-bottom-color:#8FA0B3"></div><div class="lab">node · data<code>#8FA0B3 / #F2F5F8</code></div></div>
+        <div class="swatch"><div class="chip" style="background:#F0F5F2;border-bottom-color:#6FAE8E"></div><div class="lab">node · decision<code>#6FAE8E / #F0F5F2</code></div></div>
+        <div class="swatch"><div class="chip" style="background:#F5F6F7;border-bottom-color:#9AA1A6"></div><div class="lab">node · start<code>#9AA1A6 / #F5F6F7</code></div></div>
+        <div class="swatch"><div class="chip" style="background:#FBF2F2;border-bottom-color:#D08080"></div><div class="lab">node · error<code>#D08080 / #FBF2F2</code></div></div>
+        <div class="swatch"><div class="chip" style="background:#F4F7FA;border-bottom-color:#D5DCE3"></div><div class="lab">zone · active<code>#D5DCE3 / #F4F7FA</code></div></div>
+        <div class="swatch"><div class="chip" style="background:#F8F8F6;border-bottom-color:#E4E6EA"></div><div class="lab">zone · muted<code>#E4E6EA / #F8F8F6</code></div></div>
+        <div class="swatch"><div class="chip" style="background:#F1EEF5;border-bottom-color:#7A738C"></div><div class="lab">skin · violet mist<code>page only</code></div></div>
+      </div>
+    </section>
+
+    <section class="block wrap" id="catalog">
+      <header>
+        <p class="eyebrow">Diagrams</p>
+        <h2>按模板 slug 打开单图</h2>
+        <p>文件名 = MCP / playbook 的图类 slug。审美重修时只改对应 HTML 里的 SVG。</p>
+      </header>
+      <div class="catalog" data-qs-catalog></div>
+      <nav class="pager" data-qs-pager></nav>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      Quiet Spec v2 · 拆分结构 · 旧版仍见 <a href="../index.html">../index.html</a> · 原理 <a href="../AESTHETIC.md">AESTHETIC.md</a>
+    </div>
+  </footer>
+  <script src="nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+/**
+ * excalidraw-ai · Style Lock Tokens
+ * Mirror: vendors/mcp_excalidraw/src/templates/presets/*.json
+ * Quiet Spec Hybrid Light for clean-tech / sequence / mind-map（槽10回流）
+ * flowchart 仍旧族；改 flowchart.json 时再同步。
+ */
+
+:root {
+  /* ——— clean-tech surfaces (Hybrid Light) ——— */
+  --ct-surface-light-fill: #ffffff;
+  --ct-surface-light-stroke: #d0d5db;
+  --ct-surface-mid-fill: #f2f5f8;
+  --ct-surface-mid-stroke: #8fa0b3;
+  --ct-surface-warm-fill: #f8f8f6;
+  --ct-surface-warm-stroke: #9aa1a6;
+
+  /* ——— clean-tech nodes ——— */
+  --ct-node-primary-fill: #ffffff;
+  --ct-node-primary-stroke: #94a3b8;
+  --ct-node-secondary-fill: #ffffff;
+  --ct-node-secondary-stroke: #8b939c;
+  --ct-node-accent-fill: #f2f5f8;
+  --ct-node-accent-stroke: #8fa0b3;
+  --ct-node-muted-fill: #f8f8f6;
+  --ct-node-muted-stroke: #9aa1a6;
+  --ct-node-highlight-fill: #eaf6f4;
+  --ct-node-highlight-stroke: #5b9f9a;
+  --ct-node-positive-fill: #f0f5f2;
+  --ct-node-positive-stroke: #6fae8e;
+  --ct-node-negative-fill: #f8f0f0;
+  --ct-node-negative-stroke: #c47b7b;
+
+  /* ——— clean-tech arrows ——— */
+  --ct-arrow-primary: #94a3b8;
+  --ct-arrow-muted: #8b939c;
+  --ct-arrow-accent: #8fa0b3;
+  --ct-arrow-highlight: #5b9f9a;
+  --ct-arrow-negative: #c47b7b;
+
+  /* ——— type ——— */
+  --type-title: 14px;
+  --type-heading: 13px;
+  --type-body: 13px;
+  --type-caption: 12px;
+  --type-label: 11px;
+  --type-ink: #1d2430;
+  --type-body-ink: #5b6570;
+
+  /* ——— layout (clean-tech / DFD) ——— */
+  --ct-node-w: 128px;
+  --ct-node-h: 64px;
+  --ct-gap-h: 56px;
+  --ct-gap-v: 40px;
+  --ct-zone-gap: 24px;
+  --ct-stroke-w: 1;
+  --ct-radius-sharp: 4px;
+  --ct-radius-round: 8px;
+  --ct-store-w: 144px;
+  --ct-store-h: 48px;
+  --ct-spine-x: 720;
+
+  /* ——— flowchart Hybrid Light ——— */
+  --fc-start-fill: #f5f6f7;
+  --fc-start-stroke: #9aa1a6;
+  --fc-process-fill: #ffffff;
+  --fc-process-stroke: #94a3b8;
+  --fc-decision-fill: #f0f5f2;
+  --fc-decision-stroke: #6fae8e;
+  --fc-end-fill: #f2f5f8;
+  --fc-end-stroke: #8fa0b3;
+  --fc-error-fill: #fbf2f2;
+  --fc-error-stroke: #d08080;
+  --fc-note-fill: #f8f8f6;
+  --fc-note-stroke: #9aa1a6;
+  --fc-subprocess-stroke: #8b939c;
+  --fc-stroke: #94a3b8;
+  --fc-reject: #d08080;
+  --fc-retry: #d08080;
+  --fc-lane-fill: #f5f6f7;
+  --fc-lane-stroke: #d0d5db;
+  --fc-group-fill: #f8f8f6;
+  --fc-node-w: 200px;
+  --fc-node-h: 48px;
+  --fc-diamond-w: 200px;
+  --fc-diamond-h: 72px;
+  --fc-zone-e4e6ea: #e4e6ea;
+  --fc-zone-f4f7fa: #f4f7fa;
+  --fc-zone-d5dce3: #d5dce3;
+
+  /* ——— sequence Hybrid Light ——— */
+  --seq-client-fill: #ffffff;
+  --seq-gateway-fill: #f5f6f7;
+  --seq-gateway-stroke: #9aa1a6;
+  --seq-service-fill: #ffffff;
+  --seq-infra-fill: #f2f5f8;
+  --seq-infra-stroke: #8fa0b3;
+  --seq-lifeline-fill: #ffffff;
+  --seq-lifeline: #d0d5db;
+  --seq-activation-fill: #f2f5f8;
+  --seq-activation-stroke: #d0d5db;
+  --seq-sync: #94a3b8;
+  --seq-return: #8b939c;
+  --seq-participant-w: 120px;
+  --seq-participant-h: 40px;
+
+  /* ——— mind-map Hybrid Light ——— */
+  --mm-center-fill: #ffffff;
+  --mm-center-stroke: #94a3b8;
+  --mm-b1-fill: #f2f5f8;
+  --mm-b1-stroke: #8fa0b3;
+  --mm-b2-fill: #f0f5f2;
+  --mm-b2-stroke: #6fae8e;
+  --mm-b3-fill: #eaf6f4;
+  --mm-b3-stroke: #5b9f9a;
+  --mm-b4-fill: #f5f6f7;
+  --mm-b4-stroke: #9aa1a6;
+  --mm-b5-fill: #ffffff;
+  --mm-b5-stroke: #94a3b8;
+  --mm-b6-fill: #f8f8f6;
+  --mm-b6-stroke: #9aa1a6;
+
+  /* page chrome */
+  --page-bg: #f6f7f9;
+  --page-card: #ffffff;
+  --page-border: #d0d5db;
+  --font: "IBM Plex Sans", "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: var(--page-bg);
+  color: var(--type-ink);
+  line-height: 1.45;
+}

@@ -4,7 +4,7 @@
       "type": "stdio",
       "command": "E:\\Learn_zone\\Environment\\nodejs\\node.exe",
       "args": [
-        "E:\\Learn_zone\\Code_zone\\learn_git\\vendors\\mcp_excalidraw\\dist\\index.js"
+        "E:\\Code_zone\\excalidraw_ai\\vendors\\mcp_excalidraw\\dist\\index.js"
       ],
       "env": {
         "EXCALIDRAW_EXPORT_DIR": "E:/Learn_zone/Mark_down",

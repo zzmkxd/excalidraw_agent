@@ -75,7 +75,7 @@ npm --version
 ## 三、安装
 
 ```bash
-cd E:\Learn_zone\Code_zone\learn_git\vendors\mcp_excalidraw
+cd E:\Code_zone\excalidraw_ai\vendors\mcp_excalidraw
 npm ci
 ```
 
@@ -127,7 +127,7 @@ Cursor 项目配置示例（`.cursor/mcp.json`）：
     "excalidraw-ai": {
       "type": "stdio",
       "command": "E:\\Learn_zone\\Environment\\nodejs\\node.exe",
-      "args": ["E:\\Learn_zone\\Code_zone\\learn_git\\vendors\\mcp_excalidraw\\dist\\index.js"],
+      "args": ["E:\\Code_zone\\excalidraw_ai\\vendors\\mcp_excalidraw\\dist\\index.js"],
       "env": {
         "EXCALIDRAW_EXPORT_DIR": "E:/Learn_zone/Mark_down",
         "NODE_DISABLE_COLORS": "1",
@@ -148,7 +148,7 @@ Windows 要点：
 CLI 自检：
 
 ```bash
-cd E:\Learn_zone\Code_zone\learn_git
+cd E:\Code_zone\excalidraw_ai
 agent mcp list
 agent mcp list-tools excalidraw-ai
 ```
@@ -158,7 +158,7 @@ agent mcp list-tools excalidraw-ai
 ### 5.2 手动启动（调试用）
 
 ```bash
-cd E:\Learn_zone\Code_zone\learn_git\vendors\mcp_excalidraw
+cd E:\Code_zone\excalidraw_ai\vendors\mcp_excalidraw
 node dist/index.js
 ```
 
@@ -215,7 +215,7 @@ npm run soak:vault       # 语义主题压测
 
 | 目录 | 用途 |
 |------|------|
-| `E:\Learn_zone\Code_zone\learn_git\vendors\mcp_excalidraw\` | MCP 服务器源码 |
+| `E:\Code_zone\excalidraw_ai\vendors\mcp_excalidraw\` | MCP 服务器源码 |
 | `E:\Learn_zone\Mark_down\` | MCP `EXCALIDRAW_EXPORT_DIR`（文件系统沙箱父目录，**不是** Obsidian vault 根） |
 | `E:\Learn_zone\Mark_down\Ob_Responsity\Coding_Responsity\` | **Obsidian vault 根**（含 `.obsidian`） |
 | `...\Coding_Responsity\暂存\插件开发测试\` | **MCP 调试导出暂存区**（见下节） |
@@ -304,7 +304,7 @@ npm run build
 1. 确认 `.cursor/mcp.json` 中 `excalidraw-ai` 的 `command`/`args`/`EXCALIDRAW_EXPORT_DIR` 正确，且已 `npm run build`
 2. Cursor CLI：在本仓库根执行 `agent mcp enable excalidraw-ai`，再 `agent mcp list` / `list-tools`
 3. 若当前会话是 `--resume` / `--continue` 且 MCP 为空：新开会话  
-   `agent --workspace E:\Learn_zone\Code_zone\learn_git --approve-mcps`  
+   `agent --workspace E:\Code_zone\excalidraw_ai --approve-mcps`  
    再在对话里 `/mcp list`、`/mcp list-tools excalidraw-ai`
 4. 改源码后须 rebuild，并重启 MCP 或新开会话加载新 `dist/`
 
@@ -342,12 +342,12 @@ npm ci
 
 ```bash
 # 在主仓库提交
-cd E:\Learn_zone\Code_zone\learn_git
+cd E:\Code_zone\excalidraw_ai
 git add vendors/mcp_excalidraw   # 记录子模块指针
 git commit -m "chore: bump mcp_excalidraw submodule"
 
 # 在子模块内提交（推送到 mcp_excalidraw 上游）
-cd E:\Learn_zone\Code_zone\learn_git\vendors\mcp_excalidraw
+cd E:\Code_zone\excalidraw_ai\vendors\mcp_excalidraw
 git add -A
 git commit -m "fix: ..."
 git push origin main
