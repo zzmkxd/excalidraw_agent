@@ -7,6 +7,8 @@
 - **视觉真源**：本目录 `diagrams/*.html`（Quiet Spec v2 · Hybrid Light）
 - **回流目标**：`vendors/mcp_excalidraw` 的 `*.template.md` 附录 + `presets/*.json` + `templates/fixtures/*.json`
 - **约定**：先改 HTML 出效果并过 `v2/gate.ps1`，再回流 MCP；用 Excalidraw/MCP 对照对齐
+- **出图外壳（强制）**：每图外框圆角矩形包住全部元素，内含标题（ink）+ 底注释（mute）；见 `diagram-chrome` / fixture `chrome`
+- **字色**：形状内文 = ink `#1D2430`；连线标签 = ink-soft `#5B6570` — **禁止**用描边色当字色
 
 ## 比例（IBM）
 

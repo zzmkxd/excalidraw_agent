@@ -1,8 +1,6 @@
 /**
- * Quiet Spec v2 验证集：把 MCP fixtures 回放到画布并导出中文命名 .excalidraw.md
- * 走与 MCP 相同的 local-crud / bind / lz-string 路径（非 smoke 代画）。
+ * Quiet Spec v2 验证集：fixture 回放 + 正交 path + 图外框/标题/注释 + 丰富图例
  *
- * Usage:
  *   node style-lock-html/export-obsidian-v2-fixtures.mjs
  */
 import fs from 'node:fs';
@@ -27,50 +25,18 @@ const { elements, generateId } = await distImport('dist/types.js');
 const { sanitizeFilePath } = await distImport('dist/utils/file-path.js');
 const { buildExcalidrawMd } = await distImport('dist/utils/lzstring-bridge.js');
 const { resolveArrowBindings } = await distImport('dist/arrow-utils.js');
+const { buildDiagramChrome, computeSceneBounds } = await distImport('dist/utils/diagram-chrome.js');
+const { QS, QS_ROUNDNESS } = await distImport('dist/utils/quiet-spec-defaults.js');
 
-/** fixture id → 中文文件名（不含扩展名） */
 const MANIFEST = [
-  {
-    file: '00-图例-令牌线型',
-    kind: 'legend',
-    template: 'template-catalog',
-    title: 'Hybrid Light 令牌与线型',
-  },
-  {
-    file: '01-架构-三层',
-    fixture: 'arch-3tier.json',
-    template: 'architecture-diagram',
-  },
-  {
-    file: '02-流程-请假审批',
-    fixture: 'flow-leave.json',
-    template: 'flowchart',
-  },
-  {
-    file: '03-时序-下单支付',
-    fixture: 'seq-order.json',
-    template: 'sequence-diagram',
-  },
-  {
-    file: '04-导图-产品',
-    fixture: 'mm-product.json',
-    template: 'mind-map',
-  },
-  {
-    file: '05-ER-订单域',
-    fixture: 'er-shop.json',
-    template: 'er-diagram',
-  },
-  {
-    file: '06-组织-工程',
-    fixture: 'org-eng.json',
-    template: 'org-chart',
-  },
-  {
-    file: '07-数据流-入库',
-    fixture: 'dfd-ingest.json',
-    template: 'data-flow-diagram',
-  },
+  { file: '00-图例-令牌线型', kind: 'legend', template: 'template-catalog' },
+  { file: '01-架构-三层', fixture: 'arch-3tier.json', template: 'architecture-diagram' },
+  { file: '02-流程-请假审批', fixture: 'flow-leave.json', template: 'flowchart' },
+  { file: '03-时序-下单支付', fixture: 'seq-order.json', template: 'sequence-diagram' },
+  { file: '04-导图-产品', fixture: 'mm-product.json', template: 'mind-map' },
+  { file: '05-ER-订单域', fixture: 'er-shop.json', template: 'er-diagram' },
+  { file: '06-组织-工程', fixture: 'org-eng.json', template: 'org-chart' },
+  { file: '07-数据流-入库', fixture: 'dfd-ingest.json', template: 'data-flow-diagram' },
 ];
 
 function shape(data) {
@@ -104,7 +70,7 @@ function bindArrows(defs) {
       width: 0,
       height: 0,
       text: d.text,
-      strokeColor: d.strokeColor ?? '#94A3B8',
+      strokeColor: d.strokeColor ?? QS.primary,
       strokeStyle: d.strokeStyle ?? 'solid',
       strokeWidth: d.strokeWidth ?? 1,
       roughness: 0,
@@ -120,6 +86,7 @@ function bindArrows(defs) {
     };
     if (d.gap != null) arrow.gap = d.gap;
     if (d.labelOffset != null) arrow.labelOffset = d.labelOffset;
+    if (d.labelPerp != null) arrow.labelPerp = d.labelPerp;
     if (d.path) arrow.path = d.path;
     if (d.absPoints) arrow.absPoints = d.absPoints;
     if (d.points) arrow.points = d.points;
@@ -129,13 +96,28 @@ function bindArrows(defs) {
   return batchCreateElementsLocal(arrows);
 }
 
+function applyChrome(chrome) {
+  if (!chrome?.title) return;
+  const bounds = computeSceneBounds(elements.values());
+  if (!bounds) return;
+  const els = buildDiagramChrome(bounds, chrome);
+  // Frame must sit behind: insert into map first by clearing+reordering is hard;
+  // Excalidraw draws in array order — rebuild scene order at export.
+  for (const el of els) elements.set(el.id, el);
+  return els;
+}
+
 function exportScene(fileName, tags) {
   fs.mkdirSync(OUT_ABS, { recursive: true });
   const rel = `${OUT_REL}/${fileName}`.replace(/\\/g, '/');
   const safePath = sanitizeFilePath(rel);
-  const allElements = Array.from(elements.values());
-  const elementIds = new Set(elements.keys());
-  for (const el of allElements) {
+  const all = Array.from(elements.values());
+  // Stable z-order: chrome-frame first, then shapes, arrows, texts, chrome title/note last-ish
+  const frame = all.filter((e) => e.id === 'chrome-frame');
+  const rest = all.filter((e) => e.id !== 'chrome-frame');
+  const ordered = [...frame, ...rest];
+  const elementIds = new Set(ordered.map((e) => e.id));
+  for (const el of ordered) {
     if (el.boundElements?.length) {
       el.boundElements = el.boundElements.filter((b) => elementIds.has(b.id));
       if (el.boundElements.length === 0) delete el.boundElements;
@@ -144,93 +126,178 @@ function exportScene(fileName, tags) {
   const scene = {
     type: 'excalidraw',
     version: 2,
-    elements: allElements,
-    appState: { theme: 'light', viewBackgroundColor: '#ffffff' },
+    elements: ordered,
+    appState: { theme: 'light', viewBackgroundColor: QS.canvas },
   };
   const md = buildExcalidrawMd(JSON.stringify(scene, null, 2), tags);
   fs.writeFileSync(safePath, md, 'utf-8');
-  return { safePath, count: allElements.length };
+  return { safePath, count: ordered.length };
 }
 
 function exportLegend() {
   clearAllLocal();
-  const swatches = [
-    { id: 'n-pri', label: 'node:primary', fill: '#FFFFFF', stroke: '#94A3B8' },
-    { id: 'n-acc', label: 'node:accent', fill: '#F2F5F8', stroke: '#8FA0B3' },
-    { id: 'n-hi', label: 'node:highlight', fill: '#EAF6F4', stroke: '#5B9F9A' },
-    { id: 'n-pos', label: 'node:positive', fill: '#F0F5F2', stroke: '#6FAE8E' },
-    { id: 'n-neg', label: 'node:negative', fill: '#F8F0F0', stroke: '#C47B7B' },
-    { id: 'n-mut', label: 'node:muted', fill: '#F8F8F6', stroke: '#9AA1A6' },
+  const rows = [
+    { id: 'sw-pri', label: 'node:primary', fill: QS.canvas, stroke: QS.primary },
+    { id: 'sw-acc', label: 'node:accent / data', fill: QS.dataFill, stroke: QS.data },
+    { id: 'sw-hi', label: 'node:highlight', fill: QS.highlightFill, stroke: QS.highlight },
+    { id: 'sw-dec', label: 'decision / start', fill: QS.decisionFill, stroke: QS.decision },
+    { id: 'sw-err', label: 'node:error', fill: QS.dangerFill, stroke: QS.danger },
+    { id: 'sw-mut', label: 'node:muted 空缺', fill: QS.mutedFill, stroke: QS.mutedStroke, dashed: true },
+    { id: 'sw-zone', label: 'surface:zone', fill: QS.zone, stroke: QS.zoneStroke },
+    { id: 'sw-zone2', label: 'surface:active', fill: QS.zoneActive, stroke: QS.zoneActiveStroke },
   ];
+
   const shapes = [
     shape({
-      id: 'title',
+      id: 'leg-ink',
       type: 'text',
-      x: 40,
-      y: 24,
-      text: 'Quiet Spec · Hybrid Light 令牌',
-      fontSize: 18,
-      strokeColor: '#1D2430',
+      x: 48,
+      y: 56,
+      text: '字色 ink #1D2430 · 标签 ink-soft #5B6570 · 分区名 mute',
+      fontSize: 12,
+      strokeColor: QS.ink,
+    }),
+    shape({
+      id: 'leg-palette-h',
+      type: 'text',
+      x: 48,
+      y: 96,
+      text: '色板（Hybrid Light）',
+      fontSize: 13,
+      strokeColor: QS.ink,
     }),
   ];
-  swatches.forEach((s, i) => {
-    const x = 40 + (i % 3) * 200;
-    const y = 80 + Math.floor(i / 3) * 100;
+
+  rows.forEach((s, i) => {
+    const col = i % 4;
+    const row = Math.floor(i / 4);
+    const x = 48 + col * 200;
+    const y = 128 + row * 72;
     shapes.push(
       shape({
         id: s.id,
         type: 'rectangle',
         x,
         y,
-        width: 160,
-        height: 48,
+        width: 168,
+        height: 44,
         text: s.label,
         backgroundColor: s.fill,
         strokeColor: s.stroke,
-        fontSize: 12,
+        strokeStyle: s.dashed ? 'dashed' : 'solid',
+        fontSize: 11,
+        roundness: QS_ROUNDNESS,
       }),
     );
   });
+
   shapes.push(
     shape({
-      id: 'line-title',
+      id: 'leg-types-h',
       type: 'text',
-      x: 40,
+      x: 48,
       y: 300,
-      text: '线型',
-      fontSize: 14,
-      strokeColor: '#1D2430',
+      text: '元素类型',
+      fontSize: 13,
+      strokeColor: QS.ink,
     }),
-    shape({ id: 'a1', type: 'rectangle', x: 40, y: 340, width: 40, height: 24, backgroundColor: 'transparent', strokeColor: 'transparent' }),
-    shape({ id: 'b1', type: 'rectangle', x: 220, y: 340, width: 40, height: 24, backgroundColor: 'transparent', strokeColor: 'transparent' }),
-    shape({ id: 'a2', type: 'rectangle', x: 40, y: 400, width: 40, height: 24, backgroundColor: 'transparent', strokeColor: 'transparent' }),
-    shape({ id: 'b2', type: 'rectangle', x: 220, y: 400, width: 40, height: 24, backgroundColor: 'transparent', strokeColor: 'transparent' }),
-    shape({ id: 'a3', type: 'rectangle', x: 40, y: 460, width: 40, height: 24, backgroundColor: 'transparent', strokeColor: 'transparent' }),
-    shape({ id: 'b3', type: 'rectangle', x: 220, y: 460, width: 40, height: 24, backgroundColor: 'transparent', strokeColor: 'transparent' }),
+    shape({
+      id: 't-rect',
+      type: 'rectangle',
+      x: 48,
+      y: 336,
+      width: 120,
+      height: 48,
+      text: '矩形节点',
+      backgroundColor: QS.canvas,
+      strokeColor: QS.primary,
+      fontSize: 12,
+    }),
+    shape({
+      id: 't-dia',
+      type: 'diamond',
+      x: 200,
+      y: 328,
+      width: 140,
+      height: 64,
+      text: '判定菱形',
+      backgroundColor: QS.decisionFill,
+      strokeColor: QS.decision,
+      fontSize: 12,
+    }),
+    shape({
+      id: 't-ell',
+      type: 'ellipse',
+      x: 372,
+      y: 336,
+      width: 128,
+      height: 56,
+      text: '处理椭圆',
+      backgroundColor: QS.canvas,
+      strokeColor: QS.primary,
+      fontSize: 12,
+    }),
+    shape({
+      id: 't-cap',
+      type: 'rectangle',
+      x: 532,
+      y: 336,
+      width: 140,
+      height: 48,
+      text: '起止胶囊',
+      backgroundColor: QS.startFill,
+      strokeColor: QS.start,
+      fontSize: 12,
+      roundness: { type: 3 },
+    }),
+    shape({ id: 'la', type: 'rectangle', x: 48, y: 440, width: 24, height: 16, backgroundColor: 'transparent', strokeColor: 'transparent' }),
+    shape({ id: 'lb', type: 'rectangle', x: 200, y: 440, width: 24, height: 16, backgroundColor: 'transparent', strokeColor: 'transparent' }),
+    shape({ id: 'lc', type: 'rectangle', x: 48, y: 500, width: 24, height: 16, backgroundColor: 'transparent', strokeColor: 'transparent' }),
+    shape({ id: 'ld', type: 'rectangle', x: 200, y: 500, width: 24, height: 16, backgroundColor: 'transparent', strokeColor: 'transparent' }),
+    shape({ id: 'le', type: 'rectangle', x: 48, y: 560, width: 24, height: 16, backgroundColor: 'transparent', strokeColor: 'transparent' }),
+    shape({ id: 'lf', type: 'rectangle', x: 200, y: 560, width: 24, height: 16, backgroundColor: 'transparent', strokeColor: 'transparent' }),
+    shape({
+      id: 'leg-line-h',
+      type: 'text',
+      x: 48,
+      y: 408,
+      text: '线型 · 正交肘线（无斜穿）',
+      fontSize: 13,
+      strokeColor: QS.ink,
+    }),
   );
+
   batchCreateElementsLocal(shapes);
   bindArrows([
-    { id: 'l-solid', startElementId: 'a1', endElementId: 'b1', text: 'solid', strokeColor: '#94A3B8', strokeStyle: 'solid' },
-    { id: 'l-dash', startElementId: 'a2', endElementId: 'b2', text: 'dashed', strokeColor: '#8B939C', strokeStyle: 'dashed' },
-    { id: 'l-dot', startElementId: 'a3', endElementId: 'b3', text: 'dotted', strokeColor: '#8FA0B3', strokeStyle: 'dotted' },
+    { id: 'l-solid', startElementId: 'la', endElementId: 'lb', text: 'solid 主路径', strokeColor: QS.primary, strokeStyle: 'solid', path: 'M60 448 H212' },
+    { id: 'l-dash', startElementId: 'lc', endElementId: 'ld', text: 'dashed 返回/异步', strokeColor: QS.mute, strokeStyle: 'dashed', path: 'M60 508 H212' },
+    { id: 'l-dot', startElementId: 'le', endElementId: 'lf', text: 'dotted 数据', strokeColor: QS.data, strokeStyle: 'dotted', path: 'M60 568 H212' },
   ]);
+
+  applyChrome({
+    title: 'Quiet Spec · 图例（色板 / 元素 / 线型）',
+    note: '字色用 ink，不用描边色；节点圆角≈6；连线正交。验证集与 style-lock-html/v2 对齐。',
+  });
   return exportScene('00-图例-令牌线型.excalidraw.md', ['excalidraw', 'v2', 'legend']);
 }
 
 function exportFixture(entry) {
-  const raw = fs.readFileSync(path.join(fixturesDir, entry.fixture), 'utf-8');
-  const fx = JSON.parse(raw);
+  const fx = JSON.parse(fs.readFileSync(path.join(fixturesDir, entry.fixture), 'utf-8'));
   clearAllLocal();
   const shapes = (fx.phase1_shapes || []).map((s) => shape({ ...s }));
   batchCreateElementsLocal(shapes);
-  if (fx.phase2_arrows?.length) {
-    bindArrows(fx.phase2_arrows);
-  }
-  const fileName = `${entry.file}.excalidraw.md`;
+  if (fx.phase2_arrows?.length) bindArrows(fx.phase2_arrows);
+
+  const chrome = fx.chrome || {
+    title: fx.title || entry.file,
+    note: fx.notes || `模板 ${entry.template} · fixture ${fx.id}`,
+  };
+  applyChrome(chrome);
+
   return {
-    ...exportScene(fileName, ['excalidraw', 'v2', 'fixture', fx.id || entry.template]),
+    ...exportScene(`${entry.file}.excalidraw.md`, ['excalidraw', 'v2', 'fixture', fx.id || entry.template]),
     fixtureId: fx.id,
-    title: fx.title,
+    title: chrome.title,
     preset: fx.preset,
   };
 }
@@ -251,7 +318,7 @@ for (const entry of MANIFEST) {
       rows.push({
         file: entry.file,
         template: entry.template,
-        title: entry.title,
+        title: '图例色板与元素类型',
         fixture: '—',
         count: r.count,
       });
@@ -270,6 +337,7 @@ for (const entry of MANIFEST) {
   } catch (err) {
     failed++;
     console.error(`FAIL ${entry.file}:`, err.message || err);
+    console.error(err.stack);
   }
 }
 
@@ -278,7 +346,8 @@ const indexMd = [
   '',
   `生成时间：${new Date().toISOString()}`,
   '',
-  '真源：`style-lock-html/v2` + MCP `templates/fixtures/*.json`（Hybrid Light）。',
+  '真源：`style-lock-html/v2` + MCP fixtures（Hybrid Light）。',
+  '定式：正交 `path` 肘线 · **字色 ink** · 节点圆角 · **图外圆角框 + 标题 + 注释**。',
   '在 Obsidian 中打开下列文件，切换到 **Excalidraw** 视图查验。',
   '',
   '| 文件 | 模板 | fixture | 说明 |',
@@ -288,14 +357,8 @@ const indexMd = [
       `| \`${r.file}\` | \`${r.template}\` | ${r.fixture} | ${r.title}（${r.count} 元素） |`,
   ),
   '',
-  'MCP 选型：`read_diagram_guide(template="template-catalog")`',
-  '出图剧本：`read_diagram_guide(template="draw-playbook")`',
-  '',
-  '## 对齐说明',
-  '',
-  '- MCP 入口应为 `E:\\Code_zone\\excalidraw_ai\\vendors\\mcp_excalidraw\\dist\\index.js`',
-  '- 改源码后：`npm test -- src/__tests__/templates.test.ts` + `npm run build`，再重启 MCP',
-  '- 本目录由 `style-lock-html/export-obsidian-v2-fixtures.mjs` 从 fixture 回放生成',
+  'MCP：`read_diagram_guide(template="template-catalog")` · `draw-playbook`',
+  'Gate：`gate-fixture-geometry.mjs` + `gate-fixture-style.mjs`',
   '',
 ].join('\n');
 
