@@ -88,6 +88,14 @@ function shape(data) {
 function bindArrows(defs) {
   const arrows = defs.map((d) => {
     const id = d.id || generateId();
+    const endAH =
+      d.endArrowhead === undefined
+        ? d.type === 'line'
+          ? null
+          : 'arrow'
+        : d.endArrowhead === 'none'
+          ? null
+          : d.endArrowhead;
     const arrow = {
       id,
       type: d.type === 'line' ? 'line' : 'arrow',
@@ -102,16 +110,18 @@ function bindArrows(defs) {
       roughness: 0,
       fontSize: d.fontSize ?? 12,
       fontFamily: 2,
-      endArrowhead: d.endArrowhead === undefined ? (d.type === 'line' ? null : 'arrow') : d.endArrowhead,
+      endArrowhead: endAH,
       startArrowhead: d.startArrowhead ?? null,
-      start: { id: d.startElementId },
-      end: { id: d.endElementId },
+      start: d.startElementId ? { id: d.startElementId } : undefined,
+      end: d.endElementId ? { id: d.endElementId } : undefined,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       version: 1,
     };
     if (d.gap != null) arrow.gap = d.gap;
     if (d.labelOffset != null) arrow.labelOffset = d.labelOffset;
+    if (d.path) arrow.path = d.path;
+    if (d.absPoints) arrow.absPoints = d.absPoints;
     if (d.points) arrow.points = d.points;
     return convertTextToLabel(arrow);
   });

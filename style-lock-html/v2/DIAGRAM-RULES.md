@@ -62,7 +62,7 @@ Excalidraw **没有**真正的 bus 组件，靠网格对齐“长得像合并”
 4. 从横梁各点再向下画到每个子节点（或子箭头的起点对齐横梁）  
 5. 需要可拖：用 `bind_arrows` 把段绑到形状；肘线拐点 x/y 取相同值就会视觉合并  
 
-MCP 路径同理：正交肘线 + 共享拐点坐标；不要用斜线硬连。  
+MCP 路径同理：fixture / `bind_arrows` 传 **`path`（SVG M/H/V）或 `absPoints`**；`resolveArrowBindings` 不得塌成两点斜线。Gate：`vendors/mcp_excalidraw/scripts/gate-fixture-geometry.mjs`。  
 
 
 ## 图类逻辑
